@@ -1,0 +1,19 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+# Editor
+.vscode/
+.idea/
+# Node
+node_modules/
+npm-debug.log*
+# Secrets and local artifacts (never commit)
+.env
+*.pem
+*.key
+hw_ctree*.xml
+debuglog*.txt
+staevent*.log
+*-snapshot.json
+MEMORI-SESI.md
