@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name        Konsol HG8245H5
+// @name        HG8245H5 Console
 // @namespace   rizki.hg8245h5
 // @version     1.26.1
-// @description Dashboard modern untuk router Huawei HG8245H5: status, WiFi, diagnosis + speed test, lanjut, jaringan, sistem, bantuan. Data straight from the router, no external server.
+// @description Modern dashboard for the Huawei HG8245H5 router: status, WiFi, diagnostics + speed test, advanced, network, system, help. Data straight from the router, no external server.
 // @match       http://192.168.100.1/*
 // @match       https://192.168.100.1/*
 // @match       http://192.168.18.1/*
@@ -82,7 +82,7 @@ var KONSOL_VER = '1.26.1';
 var ROUTER_HOST = (typeof location !== 'undefined' && location.host) ? location.host : '192.168.100.1';
 var WAN_SRC = null;
 var TABS = [['ringkasan', 'Overview'], ['wifi', 'WiFi'], ['diagnosis', 'Diagnostics'], ['lanjut', 'Advanced'], ['jaringan', 'Network'], ['sistem', 'System'], ['super', 'Super-admin'], ['bantuan', 'Help']];
-// URUTAN TIAP SUBS HARUS SAMA DENGAN URUTAN H2 DI HTML TAB TERKAIT
+// EACH SUBS ORDER MUST MATCH THE H2 ORDER IN THE RELATED TAB HTML
 var SUBS = {
   wifi: [['radio', 'Radio'], ['stats', 'Stats'], ['sta', 'STA'], ['nap', 'Nearby APs']],
   diagnosis: [['koneksi', 'Connection'], ['self', 'Self-test'], ['speed', 'Speed'], ['log', 'Log'], ['oc', 'One-Click']],
@@ -1964,7 +1964,7 @@ var S = {
   ont: null, dhcpSrv: null, firewall: '', alg: [], tr069: null,
   selftest: [], support: null, fwpage: null,
   prov: null, voip: [], wlanStats: [], sta: [], staAt: '', nap: [], napAt: '',
-  speed: null, speedRunning: false, nhLive: null, lab: [], labRunning: false,
+  speed: null, speedRunning: false, lab: [], labRunning: false,
   speedAbort: null, speedStopped: false, speedControllers: null, speedLocal: null, speedPhase: '', speedHist: [], avail: [], cfgText: '', cfgName: '', cfgPatched: '', cfgUsers: [], cfgCli: [], cfgTelnet: null, crackTarget: null,
   sub: {}, role: null, telnetPw: '', navOpen: {}, speedShown: 0, speedTarget: 0, speedPeak: 0, pubip: null, dbglog: null,
   homenet: null, topo: [],
@@ -2763,7 +2763,6 @@ async function loadPubIp() {
   S.pubip = info;
   if (el) el.innerHTML = 'Public <b>' + esc(info.ip) + '</b>' + (info.org ? ' <span class="dim">' + esc(info.org) + '</span>' : '');
 }
-async function loadNetHome() {}
 function tabBantuan() {
   var ispHtml = '<h2 class="sec"><span class="n">a</span> Report to ISP</h2><div class="panel">' +
     '<p class="dim" style="margin:0 0 8px">Collect key info from the console and send it to your ISP when something breaks.</p>' +
@@ -3718,7 +3717,7 @@ function availSectionHtml() {
       '<td data-h="Note">' + esc(note || '-') + '</td></tr>';
   }).join('');
   var reboots = S.avail.filter(function (e) { return e.reboot; }).length;
-  return '<h2 class="sec"><span class="n">02</span> Availability (' + S.avail.length + ' records' + (reboots ? ', ' + reboots + ' restart' : '') + ')</h2>' +
+  return '<h2 class="sec"><span class="n">02</span> Availability (' + S.avail.length + ' record' + (S.avail.length === 1 ? '' : 's') + (reboots ? ', ' + reboots + ' restart' + (reboots === 1 ? '' : 's') : '') + ')</h2>' +
     '<div class="panel"><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Time</th><th>WAN</th><th>IP</th><th>RX</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<p class="dim" style="font-size:12px">Recorded when the console opens (at most every 5 minutes). Quiet = browser closed, not an outage.</p></div>';
 }

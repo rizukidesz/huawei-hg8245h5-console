@@ -1,6 +1,6 @@
-// Server lokal Konsol HG8245H5: menyajikan file dasbor ke loader Tampermonkey
-// + bridge Telnet read-only (POST /telnet, hanya perintah display).
-// Jalankan: node server.js (atau dobel-klik jalan.cmd). Tanpa dependensi.
+// Local server for the HG8245H5 Console: serves the dashboard files to the Tampermonkey loader
+// plus a read-only Telnet bridge (POST /telnet, display commands only).
+// Run: node server.js (or double-click jalan.cmd). No dependencies.
 const http = require('http');
 const fs = require('fs');
 const net = require('net');
@@ -15,7 +15,7 @@ function telClean(s) {
   return String(s).replace(/ÿ[ûüýþ][\x00-\xff]/g, '').replace(/ÿ/g, '').replace(/[^\x20-\x7e\r\n\t]/g, '');
 }
 
-// Whitelist keras: display + 1-60 char aman. Selain itu ditolak.
+// Hard whitelist: display + 1-60 safe chars. Anything else is rejected.
 function telValid(cmd) {
   return typeof cmd === 'string' && /^display [A-Za-z0-9 _-]{1,60}$/.test(cmd);
 }
@@ -24,7 +24,7 @@ function telnetRun(cmd, password, host) {
   return new Promise((resolve) => {
     let done = false, stage = 0, acc = '';
     const sock = net.connect({ host: (host && isPrivateHost(host)) ? host : ROUTER, port: 23, timeout: 8000 });
-    const timer = setTimeout(() => finish({ ok: false, error: 'bridge timeout (45 dtk)' }), 45000);
+    const timer = setTimeout(() => finish({ ok: false, error: 'bridge timeout (45 s)' }), 45000);
     function finish(r) {
       if (done) return;
       done = true;
@@ -33,8 +33,8 @@ function telnetRun(cmd, password, host) {
       setTimeout(() => { try { sock.destroy(); } catch (e) {} }, 300);
       resolve(r);
     }
-    sock.on('timeout', () => finish({ ok: false, error: 'port 23 tak terjangkau. Nyalakan Telnet LAN di Device Access Control.' }));
-    sock.on('error', (e) => finish({ ok: false, error: 'telnet: ' + (e.code || 'gagal hubung') }));
+    sock.on('timeout', () => finish({ ok: false, error: 'port 23 unreachable. Turn on Telnet LAN in Device Access Control.' }));
+    sock.on('error', (e) => finish({ ok: false, error: 'telnet: ' + (e.code || 'connect failed') }));
     sock.on('data', (d) => {
       acc += d.toString('binary');
       if (acc.length > 200000) acc = acc.slice(-200000);
@@ -50,21 +50,21 @@ function telnetRun(cmd, password, host) {
         setTimeout(() => {
           if (stage !== 2) return;
           const tail = telClean(acc).slice(-300);
-          finish({ ok: false, error: (/login:|incorrect/i.test(tail) ? 'sandi root salah' : 'login timeout') });
+          finish({ ok: false, error: (/login:|incorrect/i.test(tail) ? 'wrong root password' : 'login timeout') });
         }, 12000);
       }
       else if (stage === 2 && /WAP>\s*$/.test(t)) {
         stage = 3;
         acc = '';
         sock.write(cmd + '\n');
-        // settle 4 dtk: sebagian output (mis. wifi neighbor) datang async
+        // settle 4 s: some output (e.g. wifi neighbor) arrives async
         setTimeout(() => {
           const out = telClean(acc).replace(/WAP>\s*$/, '').trim();
           finish({ ok: true, output: out.slice(0, 64000) });
         }, 4000);
       }
     }
-    setTimeout(() => { if (stage === 0) finish({ ok: false, error: 'prompt login tak muncul' }); }, 10000);
+    setTimeout(() => { if (stage === 0) finish({ ok: false, error: 'login prompt did not appear' }); }, 10000);
   });
 }
 
@@ -124,12 +124,12 @@ function handleSpeed(req, res, headers) {
       if (op === 'probe') r = await speedProbe();
       else if (op === 'down') r = await speedDown(Math.min(10, Math.max(1, +j.secs || 6)));
       else if (op === 'up') r = await speedUp(Math.min(10, Math.max(1, +j.secs || 5)));
-      else { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'op tak dikenal' })); return; }
+      else { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'unknown op' })); return; }
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, headers));
       res.end(JSON.stringify(r));
     } catch (e) {
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, headers));
-      res.end(JSON.stringify({ ok: false, error: 'gagal ukur' }));
+      res.end(JSON.stringify({ ok: false, error: 'measurement failed' }));
     }
   });
 }
@@ -154,7 +154,7 @@ http.createServer((req, res) => {
   try { p = decodeURIComponent(String(req.url || '/').split('?')[0]); }
   catch (e) { res.writeHead(400, headers); res.end('bad url'); return; }
   if (req.method === 'POST' && (p === '/telnet' || p === '/speed') && !originOk(req)) {
-    res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'origin ditolak' })); return;
+    res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'origin rejected' })); return;
   }
   if (req.method === 'POST' && p === '/telnet') {
     let body = '', tooBig = false;
@@ -169,8 +169,8 @@ http.createServer((req, res) => {
       try { j = JSON.parse(body); } catch (e) {}
       const cmd = j && typeof j.cmd === 'string' ? j.cmd.trim().replace(/\s+/g, ' ') : '';
       const pw = j && typeof j.password === 'string' ? j.password : '';
-      if (!telValid(cmd)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'perintah ditolak (hanya display …)' })); return; }
-      if (!pw || pw.length > 64 || /[\r\n]/.test(pw)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'sandi kosong/tak valid' })); return; }
+      if (!telValid(cmd)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'command rejected (display only …)' })); return; }
+      if (!pw || pw.length > 64 || /[\r\n]/.test(pw)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'password empty or invalid' })); return; }
       console.log('telnet: ' + cmd);
       try {
         const r = await telnetRun(cmd, pw, j && typeof j.host === 'string' ? j.host : '');
@@ -178,7 +178,7 @@ http.createServer((req, res) => {
         res.end(JSON.stringify(r));
       } catch (e) {
         res.writeHead(500, headers);
-        res.end(JSON.stringify({ ok: false, error: 'bridge gagal' }));
+        res.end(JSON.stringify({ ok: false, error: 'bridge failed' }));
       }
     });
     return;
@@ -192,8 +192,8 @@ http.createServer((req, res) => {
     res.end(b);
   });
 }).listen(PORT, '0.0.0.0', () => {
-  console.log('Konsol server jalan (Ctrl+C berhenti). HP harus se-WiFi dengan PC:');
-  console.log('  PC ini : http://127.0.0.1:' + PORT);
+  console.log('Console server running (Ctrl+C to stop). Phone must be on the same WiFi as the PC:');
+  console.log('  This PC : http://127.0.0.1:' + PORT);
   try {
     const nets = require('os').networkInterfaces();
     Object.keys(nets).forEach(n => nets[n].forEach(a => {

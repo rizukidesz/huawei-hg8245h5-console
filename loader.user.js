@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name        Konsol HG8245H5 (Loader)
+// @name        HG8245H5 Console (Loader)
 // @namespace   rizki.hg8245h5
 // @version     1.0.0
-// @description Memuat Konsol HG8245H5 dari server lokal. Pasang sekali, kode terbaru tiap reload.
+// @description Load the HG8245H5 Console from the local server. Install once, latest code on every reload.
 // @match       http://192.168.100.1/*
 // @match       https://192.168.100.1/*
 // @match       http://192.168.18.1/*
@@ -23,7 +23,7 @@ function notice(tries) {
     var d = doc.createElement('div');
     d.id = 'hgkonsol-down';
     d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#141a20;color:#d8e1e8;border:1px solid #e5a13d;border-radius:10px;padding:12px 16px;font:14px/1.5 sans-serif;max-width:340px;box-shadow:0 4px 16px rgba(0,0,0,.4)';
-    d.textContent = 'Server konsol mati. Jalankan jalan.cmd di folder repo, lalu reload halaman ini.';
+    d.textContent = 'Console server is down. Run jalan.cmd in the repo folder, then reload this page.';
     (doc.body || doc.documentElement).appendChild(d);
     done = true;
   }
