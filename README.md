@@ -1,71 +1,77 @@
-# Konsol HG8245H5
+# HG8245H5 Console
 
-Dashboard modern pengganti UI bawaan router Huawei HG8245H5, berupa userscript.
-Berjalan di atas halaman router, memakai sesi login yang sama, tanpa server cloud.
-IP router dideteksi otomatis dari halaman, jadi jalan di alamat router mana pun.
+A modern dashboard that replaces the stock web UI of the Huawei HG8245H5 router,
+delivered as a userscript. It runs on top of the router page, reuses the same login
+session, and needs no cloud server. The router IP is detected automatically from the
+page, so it works at any router address.
 
-![Pratinjau](preview.png)
+![Preview](preview.png)
 
-## Perangkat dan firmware
+## Device and firmware
 
-Dituning untuk keluarga **Huawei HG8245H5** (contoh firmware V5R019C00S105, 2018).
-Yang spesifik ke firmware itu adalah **path halaman** yang dibaca dan ditulis, bukan
-IP-nya. Di model atau firmware Huawei lain sebagian fitur mungkin kosong karena path
-berbeda. Alamat IP sendiri bebas: dideteksi dari `location`.
+Tuned for the **Huawei HG8245H5** family (reference firmware V5R019C00S105, 2018).
+What is firmware-specific is the **set of page paths** it reads and writes, not the
+IP. On other Huawei models or firmware some features may come up empty because the
+paths differ. The IP address itself is free: detected from `location`.
 
-## Cara kerja
+The UI text is currently in Indonesian. English or a language toggle is on the roadmap.
 
-Script tidak ditempel langsung lalu selesai. Dua mode:
+## How it works
 
-1. **Standalone (paling mudah).** Pasang `konsol.user.js` di manajer userscript,
-   buka halaman router, konsol tampil. Inti fitur (status, WiFi, DNS, DHCP, firewall,
-   diagnosis, audit config) jalan tanpa server karena akses ke router bersifat
-   same-origin.
-2. **Bridge (opsional, untuk fitur ekstra).** Jalankan `jalan.cmd` di PC (butuh
-   Node). Itu menyalakan server lokal `server.js` di port 18745 yang menjembatani
-   **Telnet read-only** (WAP CLI) dan **speed test**, serta menyajikan konsol ke
-   loader agar update otomatis tiap reload. Untuk HP, server disajikan ke LAN dan
-   `loader-lan.user.js` dipakai dengan alamat LAN PC.
+The script is not pasted in once and done. Two modes:
 
-## Pasang
+1. **Standalone (easiest).** Install `konsol.user.js` in a userscript manager, open
+   the router page, and the console appears. The core features (status, Wi-Fi, DNS,
+   DHCP, firewall, diagnostics, config audit) work without any server because the
+   router requests are same-origin.
+2. **Bridge (optional, for extra features).** Run `jalan.cmd` on a PC (Node
+   required). It starts a local server, `server.js`, on port 18745 that bridges
+   **read-only Telnet** (WAP CLI) and a **speed test**, and also serves the console
+   to the loader so it auto-updates on every reload. For phones, the server is
+   exposed on the LAN and `loader-lan.user.js` is used with the PC's LAN address.
+
+## Install
 
 **Standalone:**
-1. Pasang satu manajer userscript: Tampermonkey atau Violentmonkey
-   (Chrome/Edge/Firefox), Greasemonkey atau FireMonkey (Firefox), atau Userscripts
-   (Safari). Isi script sama untuk semuanya.
-2. Pasang `konsol.user.js` (satu klik dari halaman rilis, atau salin isinya ke
-   userscript baru).
-3. Buka halaman router (misal `http://192.168.100.1`). Konsol tampil otomatis.
+1. Install one userscript manager: Tampermonkey or Violentmonkey (Chrome/Edge/
+   Firefox), Greasemonkey or FireMonkey (Firefox), or Userscripts (Safari). The same
+   script works in all of them.
+2. Install `konsol.user.js` (one click from the project website, or paste its
+   contents into a new userscript).
+3. Open the router page (for example `http://192.168.100.1`). The console loads
+   automatically.
 
-**Bridge (fitur Telnet, speed test, HP):**
-1. Pasang `loader.user.js` sebagai ganti konsol langsung.
-2. Dobel-klik `jalan.cmd` (butuh Node, sekali per nyala komputer). Biarkan
-   jendelanya terbuka selama pakai.
-3. Buka halaman router. Konsol tampil, selalu kode terbaru dari server lokal.
+**Bridge (Telnet, speed test, phone):**
+1. Install `loader.user.js` instead of the console directly.
+2. Double-click `jalan.cmd` (Node required, once per boot). Keep its window open
+   while you use the console.
+3. Open the router page. The console loads, always the latest code from the local
+   server.
 
-IP router di `@match` default ke `192.168.100.1` dan `192.168.18.1`. Kalau routermu
-di alamat lain, tambahkan `@match` sendiri di manajer userscript. Server membaca
-host router dari client dan hanya mengizinkan alamat privat.
+The default `@match` covers `192.168.100.1` and `192.168.18.1`. If your router lives
+at another address, add your own `@match` in the userscript manager. The server reads
+the router host from the client and only allows private addresses.
 
-## Fitur
+## Features
 
-Ringkasan status dan perangkat, WiFi per radio plus QR WiFi, diagnosis dengan speed
-test dan timeline debug log, lanjut (MAC filter, DHCP statik, DMZ), jaringan (DNS,
-port mapping, firewall, WLAN advanced, parental, DDNS, UPnP, ACL), sistem (WAN,
-optik, VoIP, waktu, akun), audit keamanan, label perangkat, tema terang dan gelap,
-command palette, riwayat sinyal optik, dan Lab config (dekripsi field dan config
-terenkripsi, 100% lokal di browser).
+Status and device overview, Wi-Fi per radio plus a Wi-Fi QR code, diagnostics with a
+speed test and a debug-log timeline, advanced (MAC filter, static DHCP, DMZ),
+network (DNS, port mapping, firewall, advanced WLAN, parental control, DDNS, UPnP,
+ACL), system (WAN, optics, VoIP, time, accounts), a security audit, device labels,
+light and dark themes, a command palette, optical-signal history, and a config lab
+(decrypts encrypted fields and full encrypted configs, 100% in the browser).
 
-## Keamanan dan disclaimer
+## Security and disclaimer
 
-- Kredensial dan data hanya mengalir antara browser, router, dan (bila dipakai)
-  server lokal di PC sendiri. Tidak ada server cloud.
-- Tool admin router. Pakai hanya pada perangkat milikmu sendiri. Salah konfigurasi
-  bisa memutus internet atau mengunci router.
-- Hasil dekripsi config memuat sandi dalam teks. Jangan dibagikan ke chat atau web.
-- Lisensi MIT. Lihat `LICENSE`.
+- Credentials and data only flow between the browser, the router, and (when used) a
+  local server on your own PC. There is no cloud server.
+- This is a router admin tool. Use it only on hardware you own. A wrong setting can
+  drop your internet or lock the router.
+- Decrypted config output contains plaintext passwords. Do not share it in chats or
+  on the web.
+- MIT licensed. See `LICENSE`.
 
-## Atribusi
+## Attribution
 
-Protokol dipetakan dari riset open-source. Daftar lengkap ada di dalam konsol
-(Bantuan > Atribusi).
+Protocols were mapped from open-source research. The full list is inside the console
+(Help > Attribution).

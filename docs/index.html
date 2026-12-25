@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Konsol HG8245H5</title>
-<meta name="description" content="Dashboard modern pengganti UI bawaan router Huawei HG8245H5. Userscript, IP auto-detect, tanpa server cloud.">
+<title>HG8245H5 Console</title>
+<meta name="description" content="A modern dashboard that replaces the stock web UI of the Huawei HG8245H5 router. Userscript, auto-detected IP, no cloud server.">
 <style>
   :root{--bg:#0e1216;--panel:#161c22;--line:#2a343d;--txt:#e4ebf1;--dim:#93a0ab;--acc:#3ddc84;--acc2:#2fb26c;--acc-ink:#05271a;--r:12px}
   *{box-sizing:border-box}
@@ -36,35 +36,35 @@
 <div class="wrap">
   <header>
     <div class="mark"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
-    <h1>Konsol HG8245H5</h1>
-    <p class="sub">Dashboard modern pengganti UI bawaan router Huawei HG8245H5. Userscript yang jalan di atas sesi login router, IP dideteksi otomatis, tanpa server cloud.</p>
+    <h1>HG8245H5 Console</h1>
+    <p class="sub">A modern dashboard that replaces the stock web UI of the Huawei HG8245H5 router. A userscript that runs on top of the router login session, with the router IP detected automatically and no cloud server.</p>
     <div class="cta">
-      <a class="btn primary" href="konsol.user.js">Pasang userscript</a>
-      <a class="btn" href="https://github.com/rizukidesz/huawei-hg8245h5-console" target="_blank" rel="noopener">Lihat di GitHub</a>
+      <a class="btn primary" href="konsol.user.js">Install userscript</a>
+      <a class="btn" href="https://github.com/rizukidesz/huawei-hg8245h5-console" target="_blank" rel="noopener">View on GitHub</a>
     </div>
-    <p class="note">Butuh manajer userscript dulu: Tampermonkey, Violentmonkey, Greasemonkey, Userscripts, atau FireMonkey.</p>
+    <p class="note">You need a userscript manager first: Tampermonkey, Violentmonkey, Greasemonkey, Userscripts, or FireMonkey.</p>
   </header>
 
-  <img class="shot" src="preview.png" alt="Pratinjau konsol HG8245H5" loading="lazy">
+  <img class="shot" src="preview.png" alt="HG8245H5 console preview" loading="lazy">
 
-  <h2>Cara kerja</h2>
+  <h2>How it works</h2>
   <div class="card">
     <h3>Standalone</h3>
-    <p>Pasang userscript, buka halaman router, konsol tampil. Status, WiFi, DNS, DHCP, firewall, diagnosis, dan audit config jalan tanpa server karena akses ke router same-origin.</p>
+    <p>Install the userscript, open the router page, and the console appears. Status, Wi-Fi, DNS, DHCP, firewall, diagnostics, and the config audit all work without a server because router requests are same-origin.</p>
   </div>
   <div class="card">
-    <h3>Bridge (opsional)</h3>
-    <p>Jalankan <code>jalan.cmd</code> (butuh Node) untuk server lokal di port 18745. Menambah Telnet read-only (WAP CLI), speed test, dan akses dari HP lewat LAN. Server hanya mengizinkan alamat router privat.</p>
+    <h3>Bridge (optional)</h3>
+    <p>Run <code>jalan.cmd</code> (Node required) for a local server on port 18745. It adds read-only Telnet (WAP CLI), a speed test, and phone access over the LAN. The server only allows private router addresses.</p>
   </div>
 
-  <h2>Fitur</h2>
+  <h2>Features</h2>
   <div class="card">
-    <p>Ringkasan status dan perangkat, WiFi per radio plus QR WiFi, speed test, timeline debug log, DNS dan DHCP, port mapping, firewall, parental, DDNS, UPnP, akun, audit keamanan, label perangkat, tema terang dan gelap, command palette, riwayat sinyal optik, dan Lab config (dekripsi field serta config terenkripsi, 100% lokal di browser).</p>
+    <p>Status and device overview, Wi-Fi per radio plus a Wi-Fi QR code, speed test, debug-log timeline, DNS and DHCP, port mapping, firewall, parental control, DDNS, UPnP, accounts, security audit, device labels, light and dark themes, a command palette, optical-signal history, and a config lab (decrypts encrypted fields and full encrypted configs, 100% in the browser).</p>
   </div>
 
-  <h2>Perangkat dan keamanan</h2>
+  <h2>Device and safety</h2>
   <div class="card warn">
-    <p>Dituning untuk keluarga Huawei HG8245H5. Di model lain sebagian fitur mungkin kosong karena path halaman berbeda. Tool admin router: pakai hanya pada perangkat milikmu. Salah konfigurasi bisa memutus internet. Hasil dekripsi config memuat sandi, jangan dibagikan.</p>
+    <p>Tuned for the Huawei HG8245H5 family; on other models some features may come up empty because page paths differ. This is a router admin tool: use it only on hardware you own. A wrong setting can drop your internet. Decrypted config output contains passwords, so do not share it. The console UI is currently in Indonesian.</p>
   </div>
 
   <footer>
