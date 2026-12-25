@@ -14,7 +14,7 @@ What is firmware-specific is the **set of page paths** it reads and writes, not 
 IP. On other Huawei models or firmware some features may come up empty because the
 paths differ. The IP address itself is free: detected from `location`.
 
-The UI text is currently in Indonesian. English or a language toggle is on the roadmap.
+The UI is in English.
 
 ## How it works
 

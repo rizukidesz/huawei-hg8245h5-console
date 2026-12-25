@@ -2,7 +2,7 @@
 // @name        Konsol HG8245H5
 // @namespace   rizki.hg8245h5
 // @version     1.26.0
-// @description Dashboard modern untuk router Huawei HG8245H5: status, WiFi, diagnosis + speed test, lanjut, jaringan, sistem, bantuan. Data langsung dari router, tanpa server luar.
+// @description Dashboard modern untuk router Huawei HG8245H5: status, WiFi, diagnosis + speed test, lanjut, jaringan, sistem, bantuan. Data straight from the router, no external server.
 // @match       http://192.168.100.1/*
 // @match       https://192.168.100.1/*
 // @match       http://192.168.18.1/*
@@ -81,21 +81,21 @@ var RELOAD_MS = 60000;
 var KONSOL_VER = '1.26.0';
 var ROUTER_HOST = (typeof location !== 'undefined' && location.host) ? location.host : '192.168.100.1';
 var WAN_SRC = null;
-var TABS = [['ringkasan', 'Ringkasan'], ['wifi', 'WiFi'], ['diagnosis', 'Diagnosis'], ['lanjut', 'Lanjut'], ['jaringan', 'Jaringan'], ['sistem', 'Sistem'], ['super', 'Super-admin'], ['bantuan', 'Bantuan']];
+var TABS = [['ringkasan', 'Overview'], ['wifi', 'WiFi'], ['diagnosis', 'Diagnostics'], ['lanjut', 'Advanced'], ['jaringan', 'Network'], ['sistem', 'System'], ['super', 'Super-admin'], ['bantuan', 'Help']];
 // URUTAN TIAP SUBS HARUS SAMA DENGAN URUTAN H2 DI HTML TAB TERKAIT
 var SUBS = {
-  wifi: [['radio', 'Radio'], ['stats', 'Statistik'], ['sta', 'STA'], ['nap', 'AP tetangga']],
-  diagnosis: [['koneksi', 'Koneksi'], ['self', 'Self-test'], ['speed', 'Speed'], ['log', 'Log'], ['oc', 'One-Click']],
-  lanjut: [['mac', 'MAC'], ['dhcp', 'DHCP'], ['sewa', 'Sewa'], ['dmz', 'DMZ'], ['info', 'Info'], ['fast', 'Fast']],
-  jaringan: [['dns', 'DNS'], ['dhcp', 'DHCP'], ['host', 'DNS statik'], ['pm', 'Port map'], ['fw', 'Firewall'], ['wa', 'WLAN adv'], ['pc', 'Parental'], ['ddns', 'DDNS'], ['upnp', 'UPnP'], ['oa', 'ONT auth'], ['prof', 'Profil'], ['acl', 'Akses']],
-  sistem: [['dev', 'Perangkat'], ['wan', 'WAN'], ['optic', 'Optik'], ['prov', 'Provision'], ['voip', 'VoIP'], ['eth', 'Ethernet'], ['hn', 'HomeNet'], ['waktu', 'Waktu'], ['arp', 'ARP'], ['akun', 'Akun'], ['fw', 'Firmware'], ['cfg', 'Config']],
-  bantuan: [['isp', 'ISP'], ['sup', 'Support'], ['lab', 'Lab'], ['ahli', 'Ahli'], ['attr', 'Atribusi'], ['tentang', 'Tentang']],
-  super: [['cli', 'WAP CLI'], ['sinyal', 'Sinyal WiFi']]
+  wifi: [['radio', 'Radio'], ['stats', 'Stats'], ['sta', 'STA'], ['nap', 'Nearby APs']],
+  diagnosis: [['koneksi', 'Connection'], ['self', 'Self-test'], ['speed', 'Speed'], ['log', 'Log'], ['oc', 'One-Click']],
+  lanjut: [['mac', 'MAC'], ['dhcp', 'DHCP'], ['sewa', 'Lease'], ['dmz', 'DMZ'], ['info', 'Info'], ['fast', 'Fast']],
+  jaringan: [['dns', 'DNS'], ['dhcp', 'DHCP'], ['host', 'Static DNS'], ['pm', 'Port map'], ['fw', 'Firewall'], ['wa', 'WLAN adv'], ['pc', 'Parental'], ['ddns', 'DDNS'], ['upnp', 'UPnP'], ['oa', 'ONT auth'], ['prof', 'Profiles'], ['acl', 'Access']],
+  sistem: [['dev', 'Devices'], ['wan', 'WAN'], ['optic', 'Optics'], ['prov', 'Provision'], ['voip', 'VoIP'], ['eth', 'Ethernet'], ['hn', 'HomeNet'], ['waktu', 'Time'], ['arp', 'ARP'], ['akun', 'Accounts'], ['fw', 'Firmware'], ['cfg', 'Config']],
+  bantuan: [['isp', 'ISP'], ['sup', 'Support'], ['lab', 'Lab'], ['ahli', 'Expert'], ['attr', 'Attribution'], ['tentang', 'About']],
+  super: [['cli', 'WAP CLI'], ['sinyal', 'WiFi Signal']]
 };
-var DNS_PRESETS = [['AdGuard (blokir iklan)', '94.140.14.14', '94.140.15.15'], ['NextDNS (blokir iklan)', '45.90.28.0', '45.90.30.0'], ['Cloudflare Aman', '1.1.1.2', '1.0.0.2'], ['Quad9 (blokir malware)', '9.9.9.9', '149.112.112.112'], ['Google', '8.8.8.8', '8.8.4.4']];
+var DNS_PRESETS = [['AdGuard (ad blocker)', '94.140.14.14', '94.140.15.15'], ['NextDNS (ad blocker)', '45.90.28.0', '45.90.30.0'], ['Cloudflare Secure', '1.1.1.2', '1.0.0.2'], ['Quad9 (malware block)', '9.9.9.9', '149.112.112.112'], ['Google', '8.8.8.8', '8.8.4.4']];
 var DDNS_PROVIDERS = ['dyndns', 'dyndns-static', 'dyndns-custom', 'qdns', 'qdns-static', 'gnudip', 'gnudip.http', 'no-ip', 'dtdns', 'easydns', 'other', 'ORAY'];
 var ATTRIBUTIONS = [
-  ['mtgofa/onu-app', 'https://github.com/mtgofa/onu-app', 'Protokol WLAN, set.cgi, statistik perangkat, MAC filter, up/down config'],
+  ['mtgofa/onu-app', 'https://github.com/mtgofa/onu-app', 'WLAN protocol, set.cgi, device stats, MAC filter, config up/down'],
   ['eonishi/hwrouter-cli', 'https://github.com/eonishi/hwrouter-cli', 'Fixture WanPPP/WanIP/optik, indeks Gen1, counter PON'],
   ['siedgustavo/huawei-ont-stats', 'https://github.com/siedgustavo/huawei-ont-stats', 'DHCP statik, DMZ, mapping Gen2, peta endpoint'],
   ['EnochT14/ontwatch', 'https://github.com/EnochT14/ontwatch', 'stWlanInfo, stPacketInfo, stAssociatedDevice'],
@@ -110,11 +110,11 @@ var ATTRIBUTIONS = [
   ['linserv.ru (mirror firmware)', 'https://linserv.ru/Huawei-RT-GM-2/frame.html', 'Format VoIP, provisioning, WLAN info, home network'],
   ['Huawei EKB1002013531', 'https://support.huawei.cn/enterprise/en/knowledge/EKB1002013531', 'Perilaku Restart VoIP'],
   ['fauzanelka (gist)', 'https://gist.github.com/fauzanelka/f04f156e34291636f063e8c5c66ab124', 'Toggle IP filter HG8245H Indonesia'],
-  ['NiceAustrian/a1-hybrid-box-custom-dns', 'https://github.com/NiceAustrian/a1-hybrid-box-custom-dns', 'Tulis DNS via console dan DNS DHCP live'],
-  ['jokoadhi/config-huawei-HG8145V5', 'https://github.com/jokoadhi/config-huawei-HG8145V5', 'Node WPS di config XML'],
+  ['NiceAustrian/a1-hybrid-box-custom-dns', 'https://github.com/NiceAustrian/a1-hybrid-box-custom-dns', 'Write DNS via console and live DHCP DNS'],
+  ['jokoadhi/config-huawei-HG8145V5', 'https://github.com/jokoadhi/config-huawei-HG8145V5', 'WPS node in config XML'],
   ['jasperf/huawei-echolife-eg8145V5', 'https://github.com/jasperf/huawei-echolife-eg8145V5', 'CLI voip/sip/ping via telnet'],
   ['dalirnet/wmac', 'https://github.com/dalirnet/wmac', 'SSH via config XML'],
-  ['Huawei ONT User Guide V300R019/V500R019', 'https://www.telekom.mk/content/upatstva/Huawei%20HG8145v5,%20web%20page%20guide.pdf', 'Pohon menu + 8 halaman status'],
+  ['Huawei ONT User Guide V300R019/V500R019', 'https://www.telekom.mk/content/upatstva/Huawei%20HG8145v5,%20web%20page%20guide.pdf', 'Menu tree + 8 status pages'],
   ['Huawei EKB1002063112', 'https://support.huawei.com/enterprise/en/knowledge/EKB1002063112', 'Risiko firmware salah versi'],
   ['rifandyzv/huawei-router-dns-api-wrapper', 'https://github.com/rifandyzv/huawei-router-dns-api-wrapper', 'CRUD DNS HOSTS live IndiHome'],
   ['zxlawdx/acess_manager', 'https://github.com/zxlawdx/acess_manager', 'Peta tulis UPnP dkk hasil capture'],
@@ -125,8 +125,8 @@ var ATTRIBUTIONS = [
   ['hg/Huawei-HG8145V5-reboot', 'https://github.com/hg/Huawei-HG8145V5-reboot', 'Jalur set.cgi accoutcfg + onttoken ontmngt.asp'],
   ['NikwaF/restart-wifi-huawei-EG8245H5', 'https://github.com/NikwaF/restart-wifi-huawei-EG8245H5', 'POST set.cgi accoutcfg EG8245H5'],
   ['s4lfanet/Genieacs-Multitab', 'https://github.com/s4lfanet/Genieacs-Multitab', 'Node X_HW_WebUserInfo akun web'],
-  ['Huawei support (ganti sandi login ONT)', 'https://consumer.huawei.com/en/support/content/en-us15806292/', 'Alur ganti sandi login + node akun'],
-  ['adirizka7/HG8245H5-Wrapper', 'https://github.com/adirizka7/HG8245H5-Wrapper', 'Wrapper Selenium halaman web HG8245H5'],
+  ['Huawei support (change ONT login password)', 'https://consumer.huawei.com/en/support/content/en-us15806292/', 'Login password change flow + account node'],
+  ['adirizka7/HG8245H5-Wrapper', 'https://github.com/adirizka7/HG8245H5-Wrapper', 'Selenium wrapper for the HG8245H5 web page'],
   ['seiry/huawei-ONT-config-decrypt-web', 'https://github.com/seiry/huawei-ONT-config-decrypt-web', 'Toolkit dekripsi config ONT (sebanding Lab config)'],
   ['sec-aceh/Huawei-HG8245H5-Security-Audit', 'https://github.com/sec-aceh/Huawei-HG8245H5-Security-Audit', 'Pendekatan audit keamanan HG8245H5'],
   ['0xWerz/hg8245h5-repeater', 'https://github.com/0xWerz/hg8245h5-repeater', 'Layanan repeater HG8245H5']
@@ -135,19 +135,19 @@ var NH_REPORT = 'Halo, lapor gangguan internet.\nNama: \nNomor pelanggan: \nNomo
 var VOIP_ERR_ID = {
   '-': '-', '': '-',
   'ERROR_ONU_OFFLINE': 'ONT offline',
-  'ERROR_WAN_NOT_CONFIGURED': 'WAN suara belum dikonfigurasi',
-  'ERROR_WAN_IP_NOT_OBTAINED': 'WAN belum dapat IP',
+  'ERROR_WAN_NOT_CONFIGURED': 'Voice WAN not configured',
+  'ERROR_WAN_IP_NOT_OBTAINED': 'WAN has no IP yet',
   'ERROR_CORENET_ADDRESS_INCORRECT': 'Alamat core salah',
-  'ERROR_VOICESERVICE_DISABLED': 'Layanan suara mati',
-  'ERROR_USER_NOT_CONFIGURED': 'User belum dikonfigurasi',
-  'ERROR_USER_NOT_BOUND_TO_POTS': 'User belum terikat POTS',
+  'ERROR_VOICESERVICE_DISABLED': 'Voice service off',
+  'ERROR_USER_NOT_CONFIGURED': 'User not configured',
+  'ERROR_USER_NOT_BOUND_TO_POTS': 'User not bound to POTS',
   'ERROR_POTS_DISABLED_BY_OLT': 'POTS dimatikan OLT',
   'ERROR_USER_DISABLED': 'User dimatikan',
   'ERROR_USER_CONFLICT': 'Konflik user',
-  'ERROR_REGISTRATION_AUTH_FAIL': 'Autentikasi registrasi gagal',
+  'ERROR_REGISTRATION_AUTH_FAIL': 'Registration auth failed',
   'ERROR_REGISTRATION_TIME_OUT': 'Timeout registrasi',
-  'ERROR_ERROR_RESPONSE_RETURNED_BY_CORENET': 'Core menolak registrasi',
-  'ERROR_UNKNOWN': 'Tidak diketahui'
+  'ERROR_ERROR_RESPONSE_RETURNED_BY_CORENET': 'Core rejected registration',
+  'ERROR_UNKNOWN': 'Unknown'
 };
 
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -606,14 +606,14 @@ function parseProvisioning(csv) {
   if (dev === '' && olt === '' && ems === '' && acs === '') return null;
   var rows = [];
   rows.push(dev === '0'
-    ? ['ok', 'Registrasi ONT', 'ONT terdaftar ke OLT.']
-    : ['bad', 'Registrasi ONT', 'Timeout registrasi OLT. Cek fiber dan port PON.']);
+    ? ['ok', 'Registrasi ONT', 'ONT registered to OLT.']
+    : ['bad', 'Registrasi ONT', 'OLT registration timeout. Check the fiber and PON port.']);
   if (olt === '0x0') rows.push(['ok', 'Konfigurasi layanan OLT', 'OLT terkonfigurasi.']);
   else if (olt === '0xffffffff') rows.push(['warn', 'Konfigurasi layanan OLT', 'Menunggu OLT.']);
   else rows.push(['bad', 'Konfigurasi layanan OLT', 'Gagal.']);
   if (ems === '0') rows.push(['ok', 'Konfigurasi EMS', 'Terkonfigurasi.']);
   else if (ems === '1') rows.push(['warn', 'Konfigurasi EMS', 'Menerapkan konfigurasi.']);
-  else if (ems === '2') rows.push(['dim', 'Konfigurasi EMS', 'Tanpa konfigurasi XML.']);
+  else if (ems === '2') rows.push(['dim', 'Konfigurasi EMS', 'No XML configuration.']);
   else rows.push(['bad', 'Konfigurasi EMS', 'Gagal.']);
   if (acs === '0') rows.push(['ok', 'Registrasi ACS', 'Terdaftar ke server ACS.']);
   else if (acs === '1') rows.push(['dim', 'Registrasi ACS', '--.']);
@@ -900,8 +900,8 @@ function patchCfgSuperadmin(xml, user, newpass) {
     t = t.replace(/\sPassMode\s*=\s*"[^"]*"/, ' PassMode="0"');
     return t;
   });
-  if (count !== 1) return { ok: false, err: 'Akun ' + user + ' tak ketemu / format tak didukung' };
-  if (patched.indexOf('InternetGatewayDevice') < 0) return { ok: false, err: 'Marker hilang setelah patch' };
+  if (count !== 1) return { ok: false, err: 'Akun ' + user + ' tak ketemu / format not supported' };
+  if (patched.indexOf('InternetGatewayDevice') < 0) return { ok: false, err: 'Marker missing after patch' };
   return { ok: true, text: patched };
 }
 var SHA256_HK = null;
@@ -1160,29 +1160,29 @@ function hwKdf8192(iv) {
   return key;
 }
 function hwContainerGzip(u8) {
-  if (!u8 || u8.length < 8 + 32 + 32) throw new Error('file terlalu kecil');
+  if (!u8 || u8.length < 8 + 32 + 32) throw new Error('file too small');
   var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-  if (dv.getUint32(0, true) !== 1) throw new Error('bukan container terenkripsi tipe 1');
+  if (dv.getUint32(0, true) !== 1) throw new Error('not an encrypted type-1 container');
   var payload = u8.subarray(8);
-  if (hwCrcCustom(payload) !== dv.getUint32(4, true)) throw new Error('CRC salah, file rusak');
+  if (hwCrcCustom(payload) !== dv.getUint32(4, true)) throw new Error('CRC mismatch, file corrupt');
   var iv = payload.subarray(0, 16), ct = payload.subarray(16, payload.length - 32), sig = payload.subarray(payload.length - 32);
-  if (!ct.length || ct.length % 16 !== 0) throw new Error('panjang AES tak valid');
+  if (!ct.length || ct.length % 16 !== 0) throw new Error('invalid AES length');
   var key = hwKdf8192(iv), mac = hmacSha256(key, ct), ok = mac.length === 32, k;
   for (k = 0; k < 32; k++) if (mac[k] !== sig[k]) ok = false;
-  if (!ok) throw new Error('HMAC gagal, file rusak atau kunci beda');
+  if (!ok) throw new Error('HMAC failed, file corrupt or wrong key');
   var dec = aes256CbcDecrypt(key, iv, ct), pad = (16 - (iv[15] & 15)) & 15;
   var packed = dec.subarray(0, dec.length - pad);
-  if (packed.length < 18 || packed[0] !== 0x1f || packed[1] !== 0x8b) throw new Error('isi bukan GZIP');
+  if (packed.length < 18 || packed[0] !== 0x1f || packed[1] !== 0x8b) throw new Error('content is not GZIP');
   return packed;
 }
 function hwDecryptContainerBytes(u8) {
   var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   if (u8.length >= 4 && dv.getUint32(0, true) === 1) return hwContainerGzip(u8);
   var magic = [0x67, 0x66, 0x63, 0x71];
-  if (u8.length < 32 + 8 + 64 || magic.some(function (v, i) { return u8[i] !== v; })) throw new Error('bukan container XML/CFG terenkripsi');
+  if (u8.length < 32 + 8 + 64 || magic.some(function (v, i) { return u8[i] !== v; })) throw new Error('not an encrypted XML/CFG container');
   var inner = u8.subarray(32);
-  if (dv.getUint32(8, true) !== inner.length) throw new Error('panjang CFG tak cocok');
-  if (hwCrc32(inner) !== dv.getUint32(4, true)) throw new Error('CRC luar CFG gagal');
+  if (dv.getUint32(8, true) !== inner.length) throw new Error('CFG length mismatch');
+  if (hwCrc32(inner) !== dv.getUint32(4, true)) throw new Error('outer CFG CRC failed');
   return hwContainerGzip(inner);
 }
 async function hwDecryptConfigXml(u8) {
@@ -1204,22 +1204,22 @@ function auditFindings(users, cli, telnet, wifi, wpsOn) {
   var known = { Admin: 1, Support: 1, telecomadmin: 1, root: 1, user: 1 };
   (users || []).forEach(function (u) {
     if (u.pwFound) out.push({ sev: 'high', text: 'Akun ' + u.user + ' sandinya "' + u.pwFound + '" (masuk daftar umum). Ganti di UI asli.' });
-    else if (!u.locked && u.enabled !== '0') out.push({ sev: 'mid', text: 'Akun ' + u.user + ' tersimpan plaintext di config.' });
-    if (!known[u.user] && u.enabled !== '0') out.push({ sev: 'mid', text: 'Akun tak dikenal aktif: ' + u.user + '.' });
+    else if (!u.locked && u.enabled !== '0') out.push({ sev: 'mid', text: 'Akun ' + u.user + ' stored in plaintext in the config.' });
+    if (!known[u.user] && u.enabled !== '0') out.push({ sev: 'mid', text: 'Unknown active account: ' + u.user + '.' });
   });
   (cli || []).forEach(function (c) {
-    if (c.pwFound) out.push({ sev: 'high', text: 'Akun CLI ' + c.user + ' sandinya "' + c.pwFound + '" (masuk daftar umum).' });
+    if (c.pwFound) out.push({ sev: 'high', text: 'CLI accounts ' + c.user + ' sandinya "' + c.pwFound + '" (masuk daftar umum).' });
   });
   var supers = (users || []).filter(function (u) { return u.level === '0' && u.enabled !== '0'; }).map(function (u) { return u.user; });
-  if (supers.length) out.push({ sev: 'ok', text: 'Super-admin aktif: ' + supers.join(', ') + '.' });
+  if (supers.length) out.push({ sev: 'ok', text: 'Super-admin active: ' + supers.join(', ') + '.' });
   if (telnet && telnet.access === '1') {
     var rootWeak = (cli || []).some(function (c) { return c.user === 'root' && c.pwFound; });
-    out.push({ sev: rootWeak ? 'high' : 'mid', text: 'Telnet aktif port ' + (telnet.port || '23') + (rootWeak ? ' dan root bersandi umum.' : '.') });
+    out.push({ sev: rootWeak ? 'high' : 'mid', text: 'Telnet active, port ' + (telnet.port || '23') + (rootWeak ? ' dan root bersandi umum.' : '.') });
   }
   (wifi || []).forEach(function (w) {
-    if (w.psk && w.psk.length < 8) out.push({ sev: 'high', text: 'Sandi WiFi "' + (w.ssid || w.instance) + '" pendek (' + w.psk.length + ' karakter).' });
+    if (w.psk && w.psk.length < 8) out.push({ sev: 'high', text: 'WiFi password "' + (w.ssid || w.instance) + '" pendek (' + w.psk.length + ' karakter).' });
   });
-  if (wpsOn) out.push({ sev: 'mid', text: 'WPS aktif. Matikan bila tak dipakai.' });
+  if (wpsOn) out.push({ sev: 'mid', text: 'WPS on. Turn it off when unused.' });
   return out;
 }
 function parseRole(src) {
@@ -1346,7 +1346,7 @@ async function doLogout() {
     });
     ok = !!(r && r.ok);
   } catch (e) {}
-  if (!ok) alert('Logout mungkin gagal (router tidak menjawab). Tutup browser jika di komputer bersama.');
+  if (!ok) alert('Logout may have failed (router did not respond). Close the browser on a shared computer.');
   location.href = '/';
 }
 function wifiParams(r, ssid, password, advertised, enabled) {
@@ -1380,7 +1380,7 @@ async function saveWifi(r, vals, withCover) {
   var token = '';
   try { token = await pageToken(WLAN_PAGE); }
   catch (e) { rethrowExpired(e); }
-  if (!token) throw new Error('Token tulis tidak ditemukan di halaman WiFi.');
+  if (!token) throw new Error('Write token not found on the WiFi page.');
   var p = wifiParams(r, vals.ssid, vals.password, vals.advertised, vals.enabled);
   var kSeg = vals.password == null ? '' : '&k=' + encodeURIComponent(r.domain + '.PreSharedKey.1');
   var q = 'c1=' + CFG_ACTION + '&y=' + encodeURIComponent(r.domain) + kSeg + '&c2=' + CFG_ACTION;
@@ -1505,17 +1505,17 @@ async function onRevealPsk(i, link) {
       if (inp) { inp.value = pw; inp.type = 'text'; inp.placeholder = ''; }
       var eye = document.querySelector('#hgkonsol [data-eye="' + i + '"]');
       if (eye) { eye.classList.add('icon-on'); eye.setAttribute('aria-pressed', 'true'); eye.innerHTML = ICONS.eyeOff; }
-      link.parentElement.textContent = 'Sandi asli terlihat dari config.';
-      msg.className = 'msg ok'; msg.textContent = 'Sandi ditemukan di config.';
+      link.parentElement.textContent = 'The real password is visible from the config.';
+      msg.className = 'msg ok'; msg.textContent = 'Password found in config.';
     } else {
       link.textContent = old;
-      msg.className = 'msg err'; msg.textContent = 'Sandi tak ditemukan di config. Isi manual untuk ganti.';
+      msg.className = 'msg err'; msg.textContent = 'Password not found in config. Type one to change it.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     link.textContent = old;
     msg = document.getElementById('msg' + i) || msg;
-    msg.className = 'msg err'; msg.textContent = 'Gagal baca config. Coba unduh config manual.';
+    msg.className = 'msg err'; msg.textContent = 'Failed to read config. Try downloading it manually.';
   }
 }
 async function downloadConfig() {
@@ -2028,10 +2028,10 @@ function inet() {
 
 function stripHtml() {
   var w = inet();
-  var cls = 'unknown', label = 'TAK TERBACA';
+  var cls = 'unknown', label = 'NOT READ';
   if (w) {
-    if (w.status === 'Connected') { cls = 'up'; label = 'TERSAMBUNG'; }
-    else if (w.status === 'Disconnected') { cls = 'down'; label = 'TERPUTUS'; }
+    if (w.status === 'Connected') { cls = 'up'; label = 'CONNECTED'; }
+    else if (w.status === 'Disconnected') { cls = 'down'; label = 'DISCONNECTED'; }
   }
   var ip = w && w.addresses[0] ? w.addresses[0] : '-';
   var online = S.devices.filter(function (d) { return d.online; });
@@ -2043,7 +2043,7 @@ function stripHtml() {
     '<div class="meta"><span>IP WAN <b>' + esc(ip) + '</b></span>' + pubIpHtml() +
     (traf ? '<span>Trafik' + traf + '</span>' : '') +
     (upt ? '<span>' + upt + '</span>' : '') +
-    '<span>Perangkat online <b>' + online.length + '</b> (WiFi ' + wifiN + ')</span>' +
+    '<span>Devices online <b>' + online.length + '</b> (WiFi ' + wifiN + ')</span>' +
     '<span class="updated">diperbarui ' + esc(S.updated) + '</span></div></div>';
 }
 function deviceRowsHtml() {
@@ -2059,22 +2059,22 @@ function deviceRowsHtml() {
     var st = S.stats[d.mac] || {};
     var sig = d.wifi ? bars(st.rssi) + ' <span class="mono">' + (st.rssi == null ? '' : st.rssi + ' dBm') + '</span>' : '<span class="dim">kabel</span>';
     var lbl = devLabel(d.mac);
-    return '<tr><td data-h="Nama">' + esc(lbl || d.name) + ' <button type="button" class="linkbtn" data-devlabel="' + esc(d.mac) + '" title="Beri nama" aria-label="Beri nama perangkat">' + ICONS.pencil + '</button>' + (lbl ? '<br><span class="dim" style="font-size:11px">' + esc(d.name) + '</span>' : '') + '</td>' +
+    return '<tr><td data-h="Name">' + esc(lbl || d.name) + ' <button type="button" class="linkbtn" data-devlabel="' + esc(d.mac) + '" title="Rename" aria-label="Name the device">' + ICONS.pencil + '</button>' + (lbl ? '<br><span class="dim" style="font-size:11px">' + esc(d.name) + '</span>' : '') + '</td>' +
       '<td data-h="IP" class="mono">' + esc(d.ip || '-') + '</td>' +
       '<td data-h="MAC" class="mono">' + esc(d.mac) + '</td>' +
-      '<td data-h="Link"><span class="pill ' + (d.wifi ? 'on' : '') + '">' + esc(d.wifi ? 'WiFi' : 'Kabel') + '</span></td>' +
+      '<td data-h="Link"><span class="pill ' + (d.wifi ? 'on' : '') + '">' + esc(d.wifi ? 'WiFi' : 'Wired') + '</span></td>' +
       '<td data-h="Status"><span class="pill ' + (d.online ? 'on' : 'off') + '">' + (d.online ? 'Online' : 'Offline') + '</span></td>' +
-      '<td data-h="Sinyal" class="nowrap">' + sig + '</td>' +
-      '<td data-h="Laju" class="mono nowrap">' + (st.rate ? st.rate + ' Mbps' : '-') + '</td>' +
-      '<td data-h="Durasi">' + fmtDur(st.minutes) + '</td></tr>';
+      '<td data-h="Signal" class="nowrap">' + sig + '</td>' +
+      '<td data-h="Rate" class="mono nowrap">' + (st.rate ? st.rate + ' Mbps' : '-') + '</td>' +
+      '<td data-h="Duration">' + fmtDur(st.minutes) + '</td></tr>';
   }).join('');
-  if (!rows) return '<div class="state"><p class="t">Tidak ada perangkat cocok</p><p>Ubah filter atau kata kunci, atau muat ulang daftar.</p></div>';
-  return '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Nama</th><th>IP</th><th>MAC</th><th>Link</th><th>Status</th><th>Sinyal</th><th>Laju</th><th>Durasi</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  if (!rows) return '<div class="state"><p class="t">No matching device</p><p>Change the filter or search, or reload the list.</p></div>';
+  return '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Name</th><th>IP</th><th>MAC</th><th>Link</th><th>Status</th><th>Signal</th><th>Rate</th><th>Duration</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 function onDevLabelEdit(btn) {
   var mac = btn.getAttribute('data-devlabel'), cell = btn.parentNode;
   if (!cell || !mac) return;
-  cell.innerHTML = '<input type="text" class="sel" style="max-width:150px;min-height:34px" value="' + esc(devLabel(mac)) + '" placeholder="nama ramah" aria-label="Nama perangkat">';
+  cell.innerHTML = '<input type="text" class="sel" style="max-width:150px;min-height:34px" value="' + esc(devLabel(mac)) + '" placeholder="friendly name" aria-label="Device name">';
   var inp = cell.firstChild, done = false;
   function finish(saveIt) {
     if (done) return; done = true;
@@ -2093,12 +2093,12 @@ function onDevLabelEdit(btn) {
 function tabRingkasan() {
   return (S.role && S.role.type !== '0' ? '<div class="warnbox">Login sebagai ' + esc(S.role.user) + ' (terbatas). Butuh Support: ' + ADMIN_GATED.join(', ') + '.</div>' : '') + stripHtml() +
     '<h2 class="sec"><span class="n">01</span>' + ICONS.wifi + ' Perangkat (' + S.devices.length + ')</h2>' +
-    '<div class="panel"><div class="toolbar" role="group" aria-label="Filter perangkat">' +
-    ['all|Semua', 'wifi|WiFi', 'lan|Kabel'].map(function (f) {
+    '<div class="panel"><div class="toolbar" role="group" aria-label="Device filter">' +
+    ['all|All', 'wifi|WiFi', 'lan|Kabel'].map(function (f) {
       var v = f.split('|');
       return '<button class="chip" data-filter="' + v[0] + '" aria-pressed="' + (S.filter === v[0]) + '">' + v[1] + '</button>';
     }).join('') +
-    '<input class="search" id="q" type="text" placeholder="Cari nama, IP, MAC" value="' + esc(S.qRaw || S.q) + '" aria-label="Cari perangkat"></div>' +
+    '<input class="search" id="q" type="text" placeholder="Search name, IP, MAC" value="' + esc(S.qRaw || S.q) + '" aria-label="Find device"></div>' +
     '<div id="dev-list">' + deviceRowsHtml() + '</div></div>' + availSectionHtml();
 }
 var QR_EXP = new Array(512), QR_LOG = new Array(256);
@@ -2217,26 +2217,26 @@ function onWifiQr(i) {
   var ssid = String(field(i, 'ssid') || r.ssid || '');
   var pass = String(field(i, 'password') || '');
   var open = !/11i|WPA/i.test(r.beaconType || '');
-  if (!ssid) { box.innerHTML = '<p class="msg err">SSID kosong.</p>'; return; }
-  if (!open && !pass) { box.innerHTML = '<p class="msg err">Sandi tak diketahui (disembunyikan router). Isi sandi dulu untuk buat QR.</p>'; return; }
+  if (!ssid) { box.innerHTML = '<p class="msg err">SSID is empty.</p>'; return; }
+  if (!open && !pass) { box.innerHTML = '<p class="msg err">Password unknown (hidden by the router). Enter it first to build a QR.</p>'; return; }
   try {
-    box.innerHTML = wifiQrSvg(ssid, pass, open) + '<p class="dim" style="font-size:12px;margin:6px 0 0">Scan dengan kamera HP untuk menyambung ke ' + esc(ssid) + '. QR ini memuat sandi WiFi, jangan dibagikan kalau jaringan privat.</p>';
-  } catch (e) { box.innerHTML = '<p class="msg err">Gagal buat QR (SSID atau sandi terlalu panjang).</p>'; }
+    box.innerHTML = wifiQrSvg(ssid, pass, open) + '<p class="dim" style="font-size:12px;margin:6px 0 0">Scan dengan kamera HP untuk menyambung ke ' + esc(ssid) + '. This QR holds the WiFi password, do not share it if the network is private.</p>';
+  } catch (e) { box.innerHTML = '<p class="msg err">Failed to build QR (SSID or password too long).</p>'; }
 }
 function tabWifi() {
   var wifiHtml = S.radios.length ? S.radios.map(function (r, i) {
     return '<div class="panel radio"><h3>' + esc(r.ssid || '(tanpa nama)') + '</h3>' +
       '<div class="band">' + esc(r.band) + ' GHz · ' + esc(r.ifName) + ' · ' + esc(r.beaconType) + (r.partial ? ' · parsial' : '') + '</div>' +
-      '<div class="field"><label for="ssid' + i + '">Nama WiFi (SSID)</label>' +
+      '<div class="field"><label for="ssid' + i + '">WiFi name (SSID)</label>' +
       '<input type="text" id="ssid' + i + '" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="ssid" value="' + esc(r.ssid) + '" maxlength="32"></div>' +
-      '<div class="field"><label for="pw' + i + '">Sandi WiFi</label>' +
-      '<div class="pw-wrap"><input type="password" id="pw' + i + '" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="password" value="' + esc(r.password) + '" autocomplete="off" placeholder="' + (r.masked ? 'Disembunyikan router' : '') + '">' +
-      '<button class="btn" data-eye="' + i + '" title="Lihat sandi" aria-label="Lihat sandi">' + ICONS.eye + '</button></div>' +
-      (r.masked ? '<p class="dim" style="font-size:12px;margin:6px 0 0">Router menyembunyikan sandi asli. Kosongkan = biarkan. <button type="button" class="linkbtn" data-reveal="' + i + '">Lihat dari config</button></p>' : '') + '</div>' +
+      '<div class="field"><label for="pw' + i + '">WiFi password</label>' +
+      '<div class="pw-wrap"><input type="password" id="pw' + i + '" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="password" value="' + esc(r.password) + '" autocomplete="off" placeholder="' + (r.masked ? 'Hidden by router' : '') + '">' +
+      '<button class="btn" data-eye="' + i + '" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div>' +
+      (r.masked ? '<p class="dim" style="font-size:12px;margin:6px 0 0">The router hides the real password. Leave blank = keep it. <button type="button" class="linkbtn" data-reveal="' + i + '">Show from config</button></p>' : '') + '</div>' +
       '<div class="row2"><label class="check"><input type="checkbox" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="advertised"' + (r.advertised ? ' checked' : '') + '> Tampilkan SSID</label>' +
-      '<label class="check"><input type="checkbox" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="enabled"' + (r.enabled ? ' checked' : '') + '> Radio aktif</label></div>' +
+      '<label class="check"><input type="checkbox" data-i="' + i + '" data-dom="' + esc(r.domain) + '" data-f="enabled"' + (r.enabled ? ' checked' : '') + '> Radio on</label></div>' +
       (S.wps[r.instance] ? '<div class="band dim">WPS: ' + esc(S.wps[r.instance].method || '-') + '</div>' : '') +
-      '<button class="btn primary" data-save="' + i + '">Simpan</button> <button class="btn" data-pbc="' + i + '">Start PBC</button> <button class="btn" data-qr="' + i + '">QR WiFi</button>' +
+      '<button class="btn primary" data-save="' + i + '">Save</button> <button class="btn" data-pbc="' + i + '">Start PBC</button> <button class="btn" data-qr="' + i + '">QR WiFi</button>' +
       '<div id="qr-box-' + i + '" style="margin-top:10px"></div>' +
       '<div class="msg" id="msg' + i + '"></div></div>';
   }).join('') : '';
@@ -2244,7 +2244,7 @@ function tabWifi() {
     ? '<div class="panel" style="margin-bottom:14px"><span class="mono dim">Kanal: ' + esc(S.wlaninfo.chan) + '</span></div>' : '';
   var out = '';
   if (!S.radios.length) {
-    out += emptyState('Data WiFi tak terbaca', 'Router tidak mengembalikan daftar radio. Coba muat ulang, atau ubah lewat UI asli.');
+    out += emptyState('WiFi data not read', 'The router did not return the radio list. Try reloading, or change via the stock UI.');
   } else {
     out += chanLine + '<div class="wifi-grid">' + wifiHtml + '</div>';
   }
@@ -2256,51 +2256,51 @@ function tabWifi() {
       '<td data-h="TX" class="mono">' + esc(fmtBytes(st.txB)) + ' / ' + st.txP + ' pkt</td>' +
       '<td data-h="TX err" class="mono">' + st.txE + ' / ' + st.txD + '</td></tr>';
   }).join('');
-  out += '<h2 class="sec"><span class="n">st</span> Statistik paket</h2><div class="panel">' +
+  out += '<h2 class="sec"><span class="n">st</span> Packet stats</h2><div class="panel">' +
     (statRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>SSID</th><th>RX</th><th>RX err/buang</th><th>TX</th><th>TX err/buang</th></tr></thead><tbody>' + statRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Statistik paket tidak dikembalikan.</p></div>') + '</div>';
+      : '<div class="state"><p class="t">Not read</p><p>Packet stats were not returned.</p></div>') + '</div>';
   var staRows = S.sta.map(function (d) {
     return '<tr><td data-h="MAC" class="mono">' + esc(d.mac) + '</td>' +
-      '<td data-h="Durasi">' + fmtDur(Math.floor(d.uptime / 60)) + '</td>' +
-      '<td data-h="Laju" class="mono nowrap">' + esc(d.rate ? d.rate + ' Mbps' : '-') + '</td>' +
-      '<td data-h="Sinyal" class="nowrap">' + bars(parseInt(d.rssi, 10) || null) + ' <span class="mono">' + esc(d.rssi ? d.rssi + ' dBm' : '') + '</span></td>' +
+      '<td data-h="Duration">' + fmtDur(Math.floor(d.uptime / 60)) + '</td>' +
+      '<td data-h="Rate" class="mono nowrap">' + esc(d.rate ? d.rate + ' Mbps' : '-') + '</td>' +
+      '<td data-h="Signal" class="nowrap">' + bars(parseInt(d.rssi, 10) || null) + ' <span class="mono">' + esc(d.rssi ? d.rssi + ' dBm' : '') + '</span></td>' +
       '<td data-h="Kualitas">' + esc(d.quality || '-') + '</td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">sta</span> Perangkat WiFi (STA)' + (S.staAt ? ' <span class="updated">dicari ' + esc(S.staAt) + '</span>' : '') + '</h2><div class="panel">' +
     '<div class="toolbar"><button class="btn" id="sta-q">Cari STA</button></div><div class="msg" id="sta-msg"></div>' +
-    (staRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Durasi</th><th>Laju</th><th>Sinyal</th><th>Kualitas</th></tr></thead><tbody>' + staRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum dicari</p><p>Tekan Cari STA untuk memindai perangkat WiFi.</p></div>') + '</div>';
+    (staRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Duration</th><th>Rate</th><th>Signal</th><th>Kualitas</th></tr></thead><tbody>' + staRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">Not searched yet</p><p>Press Find STA to scan WiFi devices.</p></div>') + '</div>';
   var napRows = S.nap.map(function (d) {
     return '<tr><td data-h="SSID">' + esc(d.ssid || '-') + '</td>' +
       '<td data-h="MAC" class="mono">' + esc(d.mac) + '</td>' +
-      '<td data-h="Kanal" class="mono">' + esc(d.channel) + '</td>' +
-      '<td data-h="Sinyal" class="mono">' + esc(d.rssi ? d.rssi + ' dBm' : '-') + '</td>' +
+      '<td data-h="Channel" class="mono">' + esc(d.channel) + '</td>' +
+      '<td data-h="Signal" class="mono">' + esc(d.rssi ? d.rssi + ' dBm' : '-') + '</td>' +
       '<td data-h="Auth">' + esc(d.auth || '-') + '</td>' +
       '<td data-h="Mode">' + esc(d.mode || '-') + '</td>' +
       '<td data-h="Max" class="mono">' + esc(d.maxRate || '-') + '</td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">nap</span> AP tetangga' + (S.napAt ? ' <span class="updated">dicari ' + esc(S.napAt) + '</span>' : '') + '</h2><div class="panel">' +
-    '<div class="warnbox">Pemindaian AP tetangga bisa memutus semua koneksi STA sesaat.</div>' +
-    '<div class="toolbar"><button class="btn" id="nap-q">Pindai AP tetangga</button><button class="btn" id="sta-log">Unduh log STA</button></div><div class="msg" id="nap-msg"></div>' +
-    (napRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>SSID</th><th>MAC</th><th>Kanal</th><th>Sinyal</th><th>Auth</th><th>Mode</th><th>Max</th></tr></thead><tbody>' + napRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum dipindai</p><p>Tekan Pindai untuk melihat AP sekitar.</p></div>') + '</div>';
+    '<div class="warnbox">Scanning nearby APs can briefly drop all STA connections.</div>' +
+    '<div class="toolbar"><button class="btn" id="nap-q">Scan nearby APs</button><button class="btn" id="sta-log">Download log STA</button></div><div class="msg" id="nap-msg"></div>' +
+    (napRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>SSID</th><th>MAC</th><th>Channel</th><th>Signal</th><th>Auth</th><th>Mode</th><th>Max</th></tr></thead><tbody>' + napRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">Not scanned yet</p><p>Press Scan to see nearby APs.</p></div>') + '</div>';
   return out;
 }
 function diagChecks() {
   var out = [];
   var w = inet();
-  if (!w) out.push(['bad', 'Koneksi internet', 'Status WAN tak terbaca. Cek tab Sistem atau UI asli.']);
+  if (!w) out.push(['bad', 'Koneksi internet', 'WAN status not read. Check the System tab or the stock UI.']);
   else if (w.status === 'Connected') out.push(['ok', 'Koneksi internet', 'INTERNET tersambung' + (w.addresses[0] ? ', IP ' + w.addresses[0] : '') + '.']);
   else out.push(['bad', 'Koneksi internet', 'INTERNET ' + w.status + '. Cek kabel optik dan tagihan.']);
   if (S.optic && S.optic.rx !== '') {
     var rx = parseFloat(S.optic.rx);
-    if (isNaN(rx)) out.push(['warn', 'Sinyal optik RX', 'Nilai tak terbaca.']);
-    else if (rx >= -25) out.push(['ok', 'Sinyal optik RX', rx + ' dBm, dalam batas normal.']);
-    else if (rx >= -28) out.push(['warn', 'Sinyal optik RX', rx + ' dBm, lemah. Cek konektor dan kabel.']);
-    else out.push(['bad', 'Sinyal optik RX', rx + ' dBm, terlalu lemah. Hubungi ISP.']);
-  } else out.push(['warn', 'Sinyal optik RX', 'Data optik tak terbaca.']);
+    if (isNaN(rx)) out.push(['warn', 'Optical RX', 'Value not read.']);
+    else if (rx >= -25) out.push(['ok', 'Optical RX', rx + ' dBm, dalam batas normal.']);
+    else if (rx >= -28) out.push(['warn', 'Optical RX', rx + ' dBm, lemah. Cek konektor dan kabel.']);
+    else out.push(['bad', 'Optical RX', rx + ' dBm, terlalu lemah. Hubungi ISP.']);
+  } else out.push(['warn', 'Optical RX', 'Optics data not read.']);
   var online = S.devices.filter(function (d) { return d.online; }).length;
-  out.push(online ? ['ok', 'Perangkat online', online + ' perangkat terhubung.'] : ['warn', 'Perangkat online', 'Tidak ada perangkat terdeteksi.']);
+  out.push(online ? ['ok', 'Devices online', online + ' devices connected.'] : ['warn', 'Devices online', 'No device detected.']);
   if (S.sys && S.sys.cpu != null) {
     out.push(S.sys.cpu < 90 ? ['ok', 'CPU router', S.sys.cpu + ' %.'] : ['warn', 'CPU router', S.sys.cpu + ' %, tinggi.']);
   }
@@ -2314,92 +2314,92 @@ function tabDiagnosis() {
   }).join('');
   var self = '';
   if (S.selftest.length) {
-    self = '<h2 class="sec"><span class="n">b</span> Self-test perangkat</h2><div class="panel">' + S.selftest.map(function (t) {
+    self = '<h2 class="sec"><span class="n">b</span> Device self-test</h2><div class="panel">' + S.selftest.map(function (t) {
       var v = String(t.value || '');
       var cls = /^(pass|ok|success|1)$/i.test(v) ? 'on' : (/^(fail|error|0)$/i.test(v) ? 'bad' : '');
       return '<div class="checkrow"><div style="flex:1"><b>' + esc(t.name) + '</b></div><span class="pill ' + cls + '">' + esc(v || '-') + '</span></div>';
     }).join('') + '</div>';
   } else {
-    self = '<h2 class="sec"><span class="n">b</span> Self-test perangkat</h2>' +
-      emptyState('Self-test tak terbaca', 'Varian firmware tidak mengembalikan hasil self-test.');
+    self = '<h2 class="sec"><span class="n">b</span> Device self-test</h2>' +
+      emptyState('Self-test not read', 'This firmware returns no self-test result.');
   }
   return '<h2 class="sec"><span class="n">a</span>' + ICONS.pulse + ' Diagnosis koneksi</h2>' +
-    '<div class="panel">' + checks + '<div class="toolbar" style="margin-top:12px"><button class="btn" id="notif-toggle">' + (notifOn() ? 'Matikan notifikasi gangguan' : 'Aktifkan notifikasi gangguan') + '</button></div><p class="dim" style="font-size:12px;margin:4px 0 0">Beri tahu lewat notifikasi browser saat internet putus atau sinyal optik lemah, selama tab terbuka.</p><div class="msg" id="notif-msg"></div></div>' +
+    '<div class="panel">' + checks + '<div class="toolbar" style="margin-top:12px"><button class="btn" id="notif-toggle">' + (notifOn() ? 'Matikan notifikasi gangguan' : 'Aktifkan notifikasi gangguan') + '</button></div><p class="dim" style="font-size:12px;margin:4px 0 0">Notify via the browser when the internet drops or the optical signal weakens, while the tab is open.</p><div class="msg" id="notif-msg"></div></div>' +
     (hasBad
-      ? '<div class="panel"><div class="state" style="text-align:left"><p class="t">Butuh bantuan teknisi?</p><p>Sertakan status WAN dan RX optik di atas saat lapor ke ISP kamu. Pakai tombol Laporan di tab Bantuan.</p></div></div>'
+      ? '<div class="panel"><div class="state" style="text-align:left"><p class="t">Need a technician?</p><p>Include the WAN status and optical RX above when you report to your ISP. Use the Report button in the Help tab.</p></div></div>'
       : '') + self +
     '<h2 class="sec"><span class="n">c</span> Speed test</h2><div class="panel">' +
     '<div class="toolbar"><button class="btn primary" id="speed-run">Jalankan speed test</button><button class="btn" id="tach-probe">Probe server lokal</button></div><div class="msg" id="tach-msg"></div>' +
     '<p class="dim" style="font-size:12px">Server ukur: Cloudflare edge / LibreSpeed Tokyo (sponsor A573) / Tachyon bila terverifikasi. Hasil agregat dikumpulkan penyedia.</p>' +
     '<div class="gauge"><svg viewBox="0 0 200 120" width="220" height="132" aria-hidden="true"><path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/><path id="gauge-arc" d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg><div class="gauge-num"><span id="gauge-val">0.0</span><small>Mbps</small></div></div>' +
     '<div class="msg" id="speed-live"></div><div id="speed-res">' + speedResHtml() + '</div><div id="speed-hist">' + histHtml() + '</div></div>' +
-    '<h2 class="sec"><span class="n">d</span> Log diagnostik</h2><div class="panel">' +
-    '<div class="toolbar"><button class="btn" id="debug-view">Muat log</button><button class="btn" id="log-analyze">Analisis</button><button class="btn" id="debug-dl">Unduh debug log</button>' +
-    '<input class="search" id="dbg-q" type="text" placeholder="Saring kata kunci" aria-label="Saring log"></div>' +
+    '<h2 class="sec"><span class="n">d</span> Diagnostic log</h2><div class="panel">' +
+    '<div class="toolbar"><button class="btn" id="debug-view">Load log</button><button class="btn" id="log-analyze">Analisis</button><button class="btn" id="debug-dl">Download debug log</button>' +
+    '<input class="search" id="dbg-q" type="text" placeholder="Filter keyword" aria-label="Saring log"></div>' +
     '<div class="toolbar">' + ['Error', 'Down', 'PPP', 'DHCP', 'PLOAM'].map(function (k) { return '<button class="chip" data-dbgf="' + k + '">' + k + '</button>'; }).join('') + '</div><div class="msg" id="debug-msg"></div>' +
     '<pre id="dbg-pre" class="mono" style="display:none;white-space:pre-wrap;max-height:320px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 12px"></pre><div id="log-analysis"></div>' +
     '<p class="dim" style="font-size:13px">Log user/firewall menyusul via Lab endpoint.</p></div>' +
-    '<h2 class="sec"><span class="n">e</span> One-Click asli</h2>' +
-    '<div class="panel"><div class="state"><p class="t">One-Click Diagnosis bawaan</p>' +
-    '<p>Tombol diagnosis resmi (mengganggu layanan data saat jalan) hanya ada di UI asli.</p>' +
-    stockLink('index.asp', 'Buka One-Click Diagnosis asli') + '</div></div>';
+    '<h2 class="sec"><span class="n">e</span> Stock One-Click</h2>' +
+    '<div class="panel"><div class="state"><p class="t">Stock One-Click Diagnosis</p>' +
+    '<p>The stock diagnostics button (it disrupts data while running) is only in the stock UI.</p>' +
+    stockLink('index.asp', 'Open stock One-Click Diagnosis') + '</div></div>';
 }
 function tabLanjut() {
   var macRows = S.mac.list.map(function (e) {
     return '<tr><td data-h="MAC" class="mono">' + esc(e.mac) + '</td>' +
-      '<td data-h="Nama">' + esc(e.alias || '-') + '</td>' +
-      '<td data-h="Aksi"><button class="btn small" data-unmac="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Name">' + esc(e.alias || '-') + '</td>' +
+      '<td data-h="Action"><button class="btn small" data-unmac="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   var macMode = S.mac.whitelist
-    ? '<div class="warnbox">Mode whitelist: hanya MAC terdaftar yang boleh terhubung. Hapus entri = perangkat itu kehilangan akses.</div>'
-    : '<p class="dim" style="font-size:13px;margin:0 0 8px">Mode blacklist: MAC terdaftar diblokir. Hapus entri = buka blokir.</p>';
+    ? '<div class="warnbox">Whitelist mode: only listed MACs may connect. Delete an entry and that device loses access.</div>'
+    : '<p class="dim" style="font-size:13px;margin:0 0 8px">Blacklist mode: listed MACs are blocked. Deleting an entry unblocks it.</p>';
   var macHtml = '<h2 class="sec"><span class="n">a</span>' + ICONS.lock + ' Filter MAC (' + S.mac.list.length + ')</h2>' +
     '<div class="panel">' + macMode +
-    (macRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Nama</th><th>Aksi</th></tr></thead><tbody>' + macRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Daftar kosong</p><p>Tidak ada entri filter MAC.</p></div>') +
+    (macRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Name</th><th>Action</th></tr></thead><tbody>' + macRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">Empty list</p><p>No MAC filter entries.</p></div>') +
     '<div class="msg" id="mac-msg"></div></div>';
   var dhcpRows = S.dhcpStatic.map(function (e) {
     return '<tr><td data-h="IP" class="mono">' + esc(e.ip) + '</td>' +
       '<td data-h="MAC" class="mono">' + esc(e.mac) + '</td>' +
-      '<td data-h="Aktif"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'Ya' : 'Tidak') + '</span></td>' +
-      '<td data-h="Aksi"><button class="btn small danger" data-undhcp="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Active"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'Yes' : 'No') + '</span></td>' +
+      '<td data-h="Action"><button class="btn small danger" data-undhcp="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   var leaseRows = S.dhcpLeases.map(function (e) {
-    return '<tr><td data-h="Nama">' + esc(e.host || '-') + '</td>' +
+    return '<tr><td data-h="Name">' + esc(e.host || '-') + '</td>' +
       '<td data-h="IP" class="mono">' + esc(e.ip) + '</td>' +
       '<td data-h="MAC" class="mono">' + esc(e.mac) + '</td>' +
-      '<td data-h="Sewa">' + fmtLease(e.lease) + (e.type ? ' <span class="pill ' + (e.type === 'wifi' ? 'on' : '') + '">' + (e.type === 'wifi' ? 'WiFi' : 'Kabel') + '</span>' : '') + '</td></tr>';
+      '<td data-h="Sewa">' + fmtLease(e.lease) + (e.type ? ' <span class="pill ' + (e.type === 'wifi' ? 'on' : '') + '">' + (e.type === 'wifi' ? 'WiFi' : 'Wired') + '</span>' : '') + '</td></tr>';
   }).join('');
   var dhcpHtml = '<h2 class="sec"><span class="n">b</span> DHCP statik (' + S.dhcpStatic.length + ')</h2>' +
     '<div class="panel">' +
-    (dhcpRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>IP</th><th>MAC</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>' + dhcpRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada reservasi</p><p>Tambahkan agar perangkat selalu dapat IP sama.</p></div>') +
+    (dhcpRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>IP</th><th>MAC</th><th>Active</th><th>Action</th></tr></thead><tbody>' + dhcpRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No reservations yet</p><p>Add one so the device always gets the same IP.</p></div>') +
     '<div class="formline"><div class="field"><label for="dhcp-mac">MAC (AA:BB:CC:DD:EE:FF)</label><input type="text" id="dhcp-mac" placeholder="AA:BB:CC:DD:EE:FF"></div>' +
     '<div class="field"><label for="dhcp-ip">IP (192.168.100.x)</label><input type="text" id="dhcp-ip" placeholder="192.168.100.50"></div>' +
     '<button class="btn primary" id="dhcp-add">Tambah</button></div><div class="msg" id="dhcp-msg"></div></div>' +
-    '<h2 class="sec"><span class="n">c</span> Sewa DHCP aktif (' + S.dhcpLeases.length + ')</h2>' +
+    '<h2 class="sec"><span class="n">c</span> Active DHCP leases (' + S.dhcpLeases.length + ')</h2>' +
     '<div class="panel">' + (leaseRows
-      ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Nama</th><th>IP</th><th>MAC</th><th>Sewa</th></tr></thead><tbody>' + leaseRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Daftar sewa tidak dikembalikan router.</p></div>') + '</div>';
+      ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Name</th><th>IP</th><th>MAC</th><th>Sewa</th></tr></thead><tbody>' + leaseRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">Not read</p><p>The router did not return the lease list.</p></div>') + '</div>';
   var dmzCur = S.dmz.length ? S.dmz[0] : null;
   var dmzHtml = '<h2 class="sec"><span class="n">d</span> DMZ</h2><div class="panel">' +
-    kvHtml([['Status', dmzCur ? (dmzCur.enabled ? 'Aktif' : 'Mati') : '-'], ['Host', dmzCur ? (dmzCur.ip || '-') : '-']]) +
-    '<div class="warnbox">DMZ membuka semua port ke satu host. Hanya untuk kebutuhan khusus.</div>' +
+    kvHtml([['Status', dmzCur ? (dmzCur.enabled ? 'On' : 'Off') : '-'], ['Host', dmzCur ? (dmzCur.ip || '-') : '-']]) +
+    '<div class="warnbox">DMZ opens every port to one host. For special needs only.</div>' +
     '<div class="formline"><div class="field"><label for="dmz-ip">IP host DMZ</label><input type="text" id="dmz-ip" value="' + esc(dmzCur ? dmzCur.ip : '') + '" placeholder="192.168.100.10"></div>' +
-    '<button class="btn primary" id="dmz-set">Simpan DMZ</button>' +
+    '<button class="btn primary" id="dmz-set">Save DMZ</button>' +
     (dmzCur && dmzCur.enabled ? '<button class="btn danger" id="dmz-off">Matikan DMZ</button>' : '') +
     '</div><div class="msg" id="dmz-msg"></div></div>';
   var infoRows = [];
   if (S.ont) { infoRows.push(['Mode PON', S.ont.pon || '-']); infoRows.push(['Registrasi OLT', S.ont.reg || '-']); }
   if (S.dhcpSrv) { infoRows.push(['DNS 1', S.dhcpSrv.dns1 || '-']); infoRows.push(['DNS 2', S.dhcpSrv.dns2 || '-']); }
   if (S.firewall) infoRows.push(['Level firewall', S.firewall]);
-  if (S.alg.length) infoRows.push(['ALG aktif', S.alg.filter(function (a) { return a.on; }).map(function (a) { return a.name; }).join(', ') || '-']);
-  if (S.tr069) { infoRows.push(['TR-069', S.tr069.enabled === '1' ? 'Aktif' : 'Mati']); infoRows.push(['ACS', S.tr069.url || '-']); }
-  var infoHtml = '<h2 class="sec"><span class="n">e</span> Info lanjut (baca saja)</h2><div class="panel">' +
-    (infoRows.length ? kvHtml(infoRows) : '<div class="state"><p class="t">Tak terbaca</p><p>Halaman info lanjut tidak dikembalikan.</p></div>') + '</div>';
+  if (S.alg.length) infoRows.push(['ALG active', S.alg.filter(function (a) { return a.on; }).map(function (a) { return a.name; }).join(', ') || '-']);
+  if (S.tr069) { infoRows.push(['TR-069', S.tr069.enabled === '1' ? 'On' : 'Off']); infoRows.push(['ACS', S.tr069.url || '-']); }
+  var infoHtml = '<h2 class="sec"><span class="n">e</span> Advanced info (read-only)</h2><div class="panel">' +
+    (infoRows.length ? kvHtml(infoRows) : '<div class="state"><p class="t">Not read</p><p>The advanced-info page was not returned.</p></div>') + '</div>';
   var fastHtml = '<h2 class="sec"><span class="n">f</span> Fast Setting</h2><div class="panel"><div class="state">' +
-    '<p class="t">Wizard provisioning layanan</p><p>Pemilihan mode OLT/EMS/ACS/halaman ONT mengubah cara layanan diprovision. Jalankan hanya jika tahu tujuannya.</p>' +
-    stockLink(GUIDE_PAGE, 'Buka wizard asli') + '</div></div>';
+    '<p class="t">Wizard provisioning layanan</p><p>Choosing OLT/EMS/ACS/ONT-page mode changes how services are provisioned. Run it only if you know the goal.</p>' +
+    stockLink(GUIDE_PAGE, 'Open stock wizard') + '</div></div>';
   return macHtml + dhcpHtml + dmzHtml + infoHtml + fastHtml;
 }
 function wanCard(w) {
@@ -2409,7 +2409,7 @@ function wanCard(w) {
     ['IP', w.ip || '-'], ['Mask', w.mask || '-'], ['Gateway', w.gateway || '-'],
     ['DNS', w.dns.length ? w.dns.join(', ') : '-'], ['VLAN', w.vlan || '-'],
     ['MTU', w.mtu || '-'], ['Uptime', fmtUptime(w.uptime)],
-    ['Alasan putus', w.reason && w.reason !== 'ERROR_NONE' ? w.reason : '-']
+    ['Drop reason', w.reason && w.reason !== 'ERROR_NONE' ? w.reason : '-']
   ];
   if (w.type === 'PPPoE') {
     rows.splice(12, 0, ['BRAS/AC', w.ac || '-']);
@@ -2425,66 +2425,66 @@ function tabJaringan() {
   var d = S.dhcpSrvFull;
   var orig = loadJSON(DNS_ORIG_KEY, null);
   var profiles = loadJSON(PROFILES_KEY, []);
-  out += '<h2 class="sec"><span class="n">a</span> DNS dan Adblock</h2><div class="panel">' +
+  out += '<h2 class="sec"><span class="n">a</span> DNS and Adblock</h2><div class="panel">' +
     kvHtml([['DNS 1', d ? (d.dns1 || '-') : '-'], ['DNS 2', d ? (d.dns2 || '-') : '-'],
-      ['Bawaan ISP', orig ? orig[0] + (orig[1] ? ', ' + orig[1] : '') : 'merekam…']]) +
+      ['ISP default', orig ? orig[0] + (orig[1] ? ', ' + orig[1] : '') : 'merekam…']]) +
     '<div class="toolbar" role="group" aria-label="Preset DNS">' +
     DNS_PRESETS.map(function (p, i) {
       return '<button class="chip" data-dnspreset="' + i + '">' + esc(p[0]) + '</button>';
     }).join('') + '</div>' +
     '<div class="formline"><div class="field"><label for="dns1">DNS 1 kustom</label><input type="text" id="dns1" value="' + esc(d ? d.dns1 : '') + '" placeholder="94.140.14.14"></div>' +
     '<div class="field"><label for="dns2">DNS 2 kustom</label><input type="text" id="dns2" value="' + esc(d ? d.dns2 : '') + '" placeholder="94.140.15.15"></div>' +
-    '<button class="btn primary" id="dns-custom">Pakai kustom</button>' +
-    '<button class="btn" id="dns-restore">Kembalikan bawaan ISP</button></div>' +
-    '<p class="dim" style="font-size:13px">Satu klik langsung berlaku. Perangkat perlu renew DHCP (putus-sambung WiFi). Bawaan ISP terekam otomatis saat pertama dibuka.</p>' +
+    '<button class="btn primary" id="dns-custom">Use custom</button>' +
+    '<button class="btn" id="dns-restore">Restore ISP default</button></div>' +
+    '<p class="dim" style="font-size:13px">One click applies instantly. Devices need to renew DHCP (toggle WiFi). The ISP default is recorded automatically on first open.</p>' +
     '<div class="msg" id="dns-msg"></div></div>';
-  out += '<h2 class="sec"><span class="n">b</span> Server DHCP</h2><div class="panel">' +
-    '<div class="warnbox">Salah gateway atau range bikin klien kehilangan IP. Catat nilai lama sebelum simpan.</div>' +
-    '<div class="formline"><label class="check"><input type="checkbox" id="dhcp-enable"' + (d && d.enabled === '1' ? ' checked' : '') + '> DHCP aktif</label></div>' +
+  out += '<h2 class="sec"><span class="n">b</span> DHCP server</h2><div class="panel">' +
+    '<div class="warnbox">A wrong gateway or range makes clients lose their IP. Note the old values before saving.</div>' +
+    '<div class="formline"><label class="check"><input type="checkbox" id="dhcp-enable"' + (d && d.enabled === '1' ? ' checked' : '') + '> DHCP on</label></div>' +
     '<div class="formline"><div class="field"><label for="dhcp-gw">Gateway (IP LAN)</label><input type="text" id="dhcp-gw" value="' + esc(d ? d.gw : '') + '"></div>' +
     '<div class="field"><label for="dhcp-mask">Subnet mask</label><input type="text" id="dhcp-mask" value="' + esc(d ? d.mask : '') + '"></div></div>' +
     '<div class="formline"><div class="field"><label for="dhcp-start">IP awal</label><input type="text" id="dhcp-start" value="' + esc(d ? d.start : '') + '"></div>' +
     '<div class="field"><label for="dhcp-end">IP akhir</label><input type="text" id="dhcp-end" value="' + esc(d ? d.end : '') + '"></div>' +
-    '<div class="field"><label for="dhcp-lease">Lease (detik)</label><input type="text" id="dhcp-lease" value="' + esc(d ? d.lease : '') + '"></div>' +
-    '<button class="btn primary" id="dhcp-srv-save">Simpan DHCP</button></div><div class="msg" id="dhcpsrv-msg"></div></div>';
+    '<div class="field"><label for="dhcp-lease">Lease (seconds)</label><input type="text" id="dhcp-lease" value="' + esc(d ? d.lease : '') + '"></div>' +
+    '<button class="btn primary" id="dhcp-srv-save">Save DHCP</button></div><div class="msg" id="dhcpsrv-msg"></div></div>';
   var hostRows = S.dnsHosts.map(function (e) {
     return '<tr><td data-h="Domain" class="mono">' + esc(e.name) + '</td>' +
       '<td data-h="IP" class="mono">' + esc(e.ip) + '</td>' +
-      '<td data-h="Aksi"><button class="btn small danger" data-undnshost="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Action"><button class="btn small danger" data-undnshost="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">c</span> DNS statik (' + S.dnsHosts.length + '/20)</h2><div class="panel">' +
-    (hostRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Domain</th><th>IP</th><th>Aksi</th></tr></thead><tbody>' + hostRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada entri</p><p>Tambahkan pemetaan domain ke IP lokal.</p></div>') +
+    (hostRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Domain</th><th>IP</th><th>Action</th></tr></thead><tbody>' + hostRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No entries yet</p><p>Tambahkan pemetaan domain ke IP lokal.</p></div>') +
     '<div class="formline"><div class="field"><label for="host-name">Domain</label><input type="text" id="host-name" placeholder="server.lan"></div>' +
     '<div class="field"><label for="host-ip">IP</label><input type="text" id="host-ip" placeholder="192.168.100.50"></div>' +
     '<button class="btn primary" id="host-add">Tambah</button></div><div class="msg" id="host-msg"></div></div>';
   var pmRows = S.portmaps.map(function (e) {
     var ports = e.ports.length ? e.ports.map(function (p) { return p.proto + ' ' + p.exPort + '→' + p.inPort; }).join(', ') : '-';
-    return '<tr><td data-h="Nama">' + esc(e.desc || '-') + '</td>' +
+    return '<tr><td data-h="Name">' + esc(e.desc || '-') + '</td>' +
       '<td data-h="Klien" class="mono">' + esc(e.client) + '</td>' +
       '<td data-h="Port" class="mono">' + esc(ports) + '</td>' +
-      '<td data-h="Aktif"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'Ya' : 'Tidak') + '</span></td>' +
-      '<td data-h="Aksi"><button class="btn small danger" data-undpmap="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Active"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'Yes' : 'No') + '</span></td>' +
+      '<td data-h="Action"><button class="btn small danger" data-undpmap="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   var w = inet() || S.wan[0];
   out += '<h2 class="sec"><span class="n">d</span> Port mapping (' + S.portmaps.length + ')</h2><div class="panel">' +
-    '<div class="warnbox">Port terbuka bisa diakses dari internet. Jangan forward port layanan router.</div>' +
-    (pmRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Nama</th><th>Klien</th><th>Port</th><th>Aktif</th><th>Aksi</th></tr></thead><tbody>' + pmRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada aturan</p><p>Tambahkan untuk ekspos layanan lokal.</p></div>') +
-    '<div class="formline"><div class="field"><label for="pm-desc">Nama</label><input type="text" id="pm-desc" placeholder="server-game"></div>' +
+    '<div class="warnbox">An open port is reachable from the internet. Do not forward router service ports.</div>' +
+    (pmRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Name</th><th>Klien</th><th>Port</th><th>Active</th><th>Action</th></tr></thead><tbody>' + pmRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No rules yet</p><p>Add one to expose a local service.</p></div>') +
+    '<div class="formline"><div class="field"><label for="pm-desc">Name</label><input type="text" id="pm-desc" placeholder="server-game"></div>' +
     '<div class="field"><label for="pm-client">Klien (IP LAN)</label><input type="text" id="pm-client" placeholder="192.168.100.50"></div></div>' +
     '<div class="formline"><div class="field"><label for="pm-proto">Protokol</label><select id="pm-proto" class="sel"><option>TCP</option><option>UDP</option></select></div>' +
-    '<div class="field"><label for="pm-inport">Port dalam</label><input type="text" id="pm-inport" placeholder="80"></div>' +
+    '<div class="field"><label for="pm-inport">Internal port</label><input type="text" id="pm-inport" placeholder="80"></div>' +
     '<div class="field"><label for="pm-export">Port luar</label><input type="text" id="pm-export" placeholder="8080"></div>' +
     '<button class="btn primary" id="pm-add">Tambah</button></div>' +
     '<p class="dim" style="font-size:13px">WAN: ' + esc(w ? (w.name || w.service) : '-') + '</p><div class="msg" id="pm-msg"></div></div>';
   var fw = S.firewallFull;
   out += '<h2 class="sec"><span class="n">e</span> Firewall</h2><div class="panel">' +
-    kvHtml([['Status', fw ? (fw.enabled ? 'Aktif' : 'Mati') : '-'], ['Level', fw ? (fw.level || '-') : '-']]) +
+    kvHtml([['Status', fw ? (fw.enabled ? 'On' : 'Off') : '-'], ['Level', fw ? (fw.level || '-') : '-']]) +
     '<div class="formline"><div class="field"><label for="fw-level">Level</label><select id="fw-level" class="sel">' +
-    ((fw && fw.level && ['High', 'Medium', 'Low'].indexOf(fw.level) < 0) ? '<option selected>' + esc(fw.level) + ' (saat ini)</option>' : '') +
+    ((fw && fw.level && ['High', 'Medium', 'Low'].indexOf(fw.level) < 0) ? '<option selected>' + esc(fw.level) + ' (current)</option>' : '') +
     ['High', 'Medium', 'Low'].map(function (l) { return '<option' + (fw && fw.level === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></div>' +
-    '<button class="btn primary" id="fw-set"' + ((fw && !fw.tr181) ? ' disabled title="Varian Custom hanya via UI asli"' : '') + '>Simpan level</button></div><div class="msg" id="fw-msg"></div></div>';
+    '<button class="btn primary" id="fw-set"' + ((fw && !fw.tr181) ? ' disabled title="Custom variant only via the stock UI"' : '') + '>Save level</button></div><div class="msg" id="fw-msg"></div></div>';
   var advHtml = ['2G', '5G'].map(function (band) {
     var a = S.wlanAdv[band];
     if (!a) return '';
@@ -2495,97 +2495,97 @@ function tabJaringan() {
       [['0', '20 MHz'], ['1', '40 MHz'], ['2', 'Otomatis 20/40'], ['3', 'Otomatis 20/40/80'], ['6', '80 MHz']].map(function (o) { return '<option value="' + o[0] + '"' + (a.ht20 === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label for="wa-' + band + '-power">Daya pancar</label><select id="wa-' + band + '-power" class="sel">' +
       ['100', '80', '60', '40', '20'].map(function (o) { return '<option' + (a.power === o ? ' selected' : '') + '>' + o + ' %</option>'; }).join('') + '</select></div></div>' +
-      '<div class="formline"><div class="field"><label for="wa-' + band + '-std">Standar</label><input type="text" id="wa-' + band + '-std" value="' + esc(a.standard) + '" disabled title="Bawaan radio"></div>' +
+      '<div class="formline"><div class="field"><label for="wa-' + band + '-std">Standar</label><input type="text" id="wa-' + band + '-std" value="' + esc(a.standard) + '" disabled title="Radio default"></div>' +
       '<div class="field"><label for="wa-' + band + '-regdom">Negara</label><input type="text" id="wa-' + band + '-regdom" value="' + esc(a.regdom) + '"></div>' +
       '<button class="btn primary" data-wa-save="' + band + '">Simpan ' + band + '</button></div><div class="msg" id="wa-msg-' + band + '"></div></div>';
   }).join('');
   out += '<h2 class="sec"><span class="n">f</span> WLAN advanced</h2>' +
-    (advHtml ? '<div class="wifi-grid">' + advHtml + '</div>' : emptyState('Data advanced tak terbaca', 'Halaman WLAN advanced tidak dikembalikan.'));
+    (advHtml ? '<div class="wifi-grid">' + advHtml + '</div>' : emptyState('Advanced data not read', 'The WLAN advanced page was not returned.'));
   var pc = S.parental;
   var pcRows = pc.rules.map(function (e) {
     var t = pc.templates.filter(function (x) { return x.id === e.tpl || x.domain === e.tpl; })[0];
     return '<tr><td data-h="MAC" class="mono">' + esc(e.mac) + '</td>' +
-      '<td data-h="Nama">' + esc(e.desc || '-') + '</td>' +
+      '<td data-h="Name">' + esc(e.desc || '-') + '</td>' +
       '<td data-h="Template">' + esc(t ? t.name : e.tpl) + '</td>' +
-      '<td data-h="Aksi"><button class="btn small danger" data-unparental="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Action"><button class="btn small danger" data-unparental="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">g</span> Parental control (' + pc.rules.length + ')</h2><div class="panel">' +
-    (pcRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Nama</th><th>Template</th><th>Aksi</th></tr></thead><tbody>' + pcRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada aturan</p><p>Tambahkan batasan per perangkat.</p></div>') +
+    (pcRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>Name</th><th>Template</th><th>Action</th></tr></thead><tbody>' + pcRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No rules yet</p><p>Add a per-device limit.</p></div>') +
     (pc.templates.length ? '<div class="formline"><div class="field"><label for="parental-mac">MAC</label><input type="text" id="parental-mac" placeholder="AA:BB:CC:DD:EE:FF"></div>' +
-      '<div class="field"><label for="parental-desc">Nama</label><input type="text" id="parental-desc" placeholder="hp-anak"></div>' +
+      '<div class="field"><label for="parental-desc">Name</label><input type="text" id="parental-desc" placeholder="hp-anak"></div>' +
       '<div class="field"><label for="parental-tpl">Template</label><select id="parental-tpl" class="sel">' +
       pc.templates.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name || t.id) + '</option>'; }).join('') + '</select></div>' +
       '<button class="btn primary" id="parental-add">Tambah</button></div>'
-      : '<div class="warnbox">Tidak ada template jadwal. Buat template dulu di UI asli, baru aturan bisa ditambah di sini.</div>') +
+      : '<div class="warnbox">No schedule template. Create one in the stock UI first, then rules can be added here.</div>') +
     '<div class="msg" id="parental-msg"></div></div>';
   var ddnsRows = S.ddns.map(function (e) {
     return '<tr><td data-h="Domain" class="mono">' + esc(e.name) + '</td>' +
       '<td data-h="Provider">' + esc(e.provider) + '</td>' +
       '<td data-h="User">' + esc(e.user || '-') + '</td>' +
       '<td data-h="Status">' + esc(e.status || '-') + '</td>' +
-      '<td data-h="Aksi"><button class="btn small danger" data-unddns="' + esc(e.domain) + '">Hapus</button></td></tr>';
+      '<td data-h="Action"><button class="btn small danger" data-unddns="' + esc(e.domain) + '">Delete</button></td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">h</span> DDNS (' + S.ddns.length + ')</h2><div class="panel">' +
-    (ddnsRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Domain</th><th>Provider</th><th>User</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' + ddnsRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada DDNS</p><p>Tambahkan agar alamat dinamis selalu bisa diakses.</p></div>') +
+    (ddnsRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Domain</th><th>Provider</th><th>User</th><th>Status</th><th>Action</th></tr></thead><tbody>' + ddnsRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No DDNS yet</p><p>Add one so a dynamic address stays reachable.</p></div>') +
     '<div class="formline"><div class="field"><label for="ddns-provider">Provider</label><select id="ddns-provider" class="sel">' +
     DDNS_PROVIDERS.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label for="ddns-domain">Domain</label><input type="text" id="ddns-domain" placeholder="rumah.no-ip.org"></div></div>' +
     '<div class="formline"><div class="field"><label for="ddns-user">Username</label><input type="text" id="ddns-user"></div>' +
-    '<div class="field"><label for="ddns-pass">Sandi</label>' +
+    '<div class="field"><label for="ddns-pass">Password</label>' +
     '<div class="pw-wrap"><input type="password" id="ddns-pass" autocomplete="off">' +
-    '<button class="btn" data-eyetarget="ddns-pass" title="Lihat sandi" aria-label="Lihat sandi">' + ICONS.eye + '</button></div></div></div>' +
+    '<button class="btn" data-eyetarget="ddns-pass" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div></div>' +
     '<div class="formline"><div class="field"><label for="ddns-host">Host</label><input type="text" id="ddns-host" placeholder="dynupdate.no-ip.com"></div>' +
     '<div class="field"><label for="ddns-wan">WAN</label><select id="ddns-wan" class="sel">' +
     S.wan.filter(function (w) { return w.domain; }).map(function (w) { return '<option value="' + esc(w.domain) + '">' + esc(w.name || w.service) + '</option>'; }).join('') + '</select></div>' +
     '<button class="btn primary" id="ddns-add">Tambah</button></div><div class="msg" id="ddns-msg"></div></div>';
   var up = S.upnp;
   out += '<h2 class="sec"><span class="n">i</span> UPnP</h2><div class="panel">' +
-    kvHtml([['Status', up ? ((up.main || up.slv) ? 'Aktif' : 'Mati') : '-'], ['Mapping aktif', up ? String(up.maps) : '-']]) +
+    kvHtml([['Status', up ? ((up.main || up.slv) ? 'On' : 'Off') : '-'], ['Active mappings', up ? String(up.maps) : '-']]) +
     '<div class="toolbar"><button class="btn" id="upnp-toggle">' + (up && (up.main || up.slv) ? 'Matikan UPnP' : 'Aktifkan UPnP') + '</button></div><div class="msg" id="upnp-msg"></div></div>';
   var oa = S.ontAuth;
-  out += '<h2 class="sec"><span class="n">j</span> Autentikasi ONT (baca saja)</h2><div class="panel">' +
+  out += '<h2 class="sec"><span class="n">j</span> ONT auth (read-only)</h2><div class="panel">' +
     (oa ? kvHtml([['Mode', oa.mode === '1' ? 'HW key' : (oa.mode === '0' ? 'LOID' : oa.mode)], ['LOID', oa.loid ? oa.loid.slice(0, 2) + '•••' : '-']]) +
-      '<p class="dim" style="font-size:13px">Salah nilai = internet mati total. Konsol tidak menyediakan tulis.</p><div class="toolbar"><button class="btn small" id="loid-eye">Lihat LOID</button></div><div class="msg" id="loid-msg"></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Halaman autentikasi tidak dikembalikan.</p></div>') + '</div>';
+      '<p class="dim" style="font-size:13px">A wrong value kills the internet entirely. The console offers no write here.</p><div class="toolbar"><button class="btn small" id="loid-eye">Show LOID</button></div><div class="msg" id="loid-msg"></div>'
+      : '<div class="state"><p class="t">Not read</p><p>The auth page was not returned.</p></div>') + '</div>';
   var profRows = profiles.map(function (p, i) {
     var dt = new Date(p.at);
-    return '<tr><td data-h="Nama">' + esc(p.name) + '</td>' +
+    return '<tr><td data-h="Name">' + esc(p.name) + '</td>' +
       '<td data-h="Tanggal" class="mono">' + dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate() + '</td>' +
-      '<td data-h="Aksi"><button class="btn small primary" data-prof-apply="' + i + '">Terapkan</button> <button class="btn small danger" data-prof-del="' + i + '">Hapus</button></td></tr>';
+      '<td data-h="Action"><button class="btn small primary" data-prof-apply="' + i + '">Terapkan</button> <button class="btn small danger" data-prof-del="' + i + '">Delete</button></td></tr>';
   }).join('');
-  out += '<h2 class="sec"><span class="n">k</span> Backup profil</h2><div class="panel">' +
+  out += '<h2 class="sec"><span class="n">k</span> Backup profiles</h2><div class="panel">' +
     '<p class="dim" style="font-size:13px;margin:0 0 8px">Profil mencakup DNS, DHCP, firewall, UPnP, WLAN advanced.</p>' +
-    (profRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Nama</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody>' + profRows + '</tbody></table></div>' : '') +
-    '<div class="formline"><div class="field"><label for="profile-name">Nama profil</label><input type="text" id="profile-name" placeholder="sebelum-utak-atik"></div>' +
-    '<button class="btn primary" id="prof-save">Simpan kondisi kini</button>' +
+    (profRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Name</th><th>Tanggal</th><th>Action</th></tr></thead><tbody>' + profRows + '</tbody></table></div>' : '') +
+    '<div class="formline"><div class="field"><label for="profile-name">Profile name</label><input type="text" id="profile-name" placeholder="before-tinkering"></div>' +
+    '<button class="btn primary" id="prof-save">Save current state</button>' +
     '<button class="btn" id="prof-export">Ekspor</button>' +
     '<label class="btn" for="prof-file">Impor</label><input type="file" id="prof-file" accept="application/json" style="display:none"></div>' +
     '<div class="msg" id="prof-msg"></div></div>';
   var ac = S.acl;
-  out += '<h2 class="sec"><span class="n">l</span> Akses perangkat</h2><div class="panel">' +
-    (ac ? kvHtml([['Telnet LAN', ac.telnetLan ? 'Aktif' : 'Mati'], ['HTTP WiFi', ac.httpWifi ? 'Aktif' : 'Mati'], ['Telnet WiFi', ac.telnetWifi ? 'Aktif' : 'Mati']]) +
+  out += '<h2 class="sec"><span class="n">l</span> Device access</h2><div class="panel">' +
+    (ac ? kvHtml([['Telnet LAN', ac.telnetLan ? 'On' : 'Off'], ['HTTP WiFi', ac.httpWifi ? 'On' : 'Off'], ['Telnet WiFi', ac.telnetWifi ? 'On' : 'Off']]) +
       '<div class="toolbar"><button class="btn" id="acl-lan">' + (ac.telnetLan ? 'Matikan Telnet LAN' : 'Aktifkan Telnet LAN') + '</button>' +
       '<button class="btn" id="acl-wifi">' + (ac.telnetWifi ? 'Matikan Telnet WiFi' : 'Aktifkan Telnet WiFi') + '</button></div><div class="msg" id="acl-msg"></div>' +
-      '<p class="dim" style="font-size:12px">HTTP WiFi hanya tampil (mematikan = HP tak bisa buka router).</p>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Halaman akses tidak dikembalikan (butuh Support?).</p></div>') + '</div>';
+      '<p class="dim" style="font-size:12px">HTTP WiFi is read-only (turning it off locks phones out of the router).</p>'
+      : '<div class="state"><p class="t">Not read</p><p>The access page was not returned (needs Support?).</p></div>') + '</div>';
   return out;
 }
 function tabSistem() {
   var out = '';
-  out += '<h2 class="sec"><span class="n">1</span> Perangkat</h2>';
+  out += '<h2 class="sec"><span class="n">1</span> Devices</h2>';
   out += S.sys ? '<div class="panel">' + kvHtml([
     ['Model', S.sys.model || S.model], ['Seri', S.sys.serial || '-'],
     ['Firmware', S.sys.fw || '-'], ['Hardware', S.sys.hw || '-'],
     ['Uptime', fmtUptime(S.sys.uptime)],
     ['CPU', S.sys.cpu == null ? '-' : S.sys.cpu + ' %'],
     ['Memori', S.sys.mem == null ? '-' : S.sys.mem + ' %']
-  ]) + cpuMemHtml() + '</div>' : emptyState('Data perangkat tak terbaca', 'Halaman info tidak dikembalikan.');
+  ]) + cpuMemHtml() + '</div>' : emptyState('Device data not read', 'The info page was not returned.');
   out += '<h2 class="sec"><span class="n">2</span> WAN (' + S.wan.length + ' koneksi)</h2>';
-  out += S.wan.length ? S.wan.map(wanCard).join('') : emptyState('Data WAN tak terbaca', 'Daftar koneksi tidak dikembalikan.');
+  out += S.wan.length ? S.wan.map(wanCard).join('') : emptyState('WAN data not read', 'The connection list was not returned.');
   var o = S.optic;
-  out += '<h2 class="sec"><span class="n">3</span> Optik</h2>';
+  out += '<h2 class="sec"><span class="n">3</span> Optics</h2>';
   out += o ? '<div class="panel">' + kvHtml([
     ['Status', (o.status || '-') + (o.los !== '' ? ' (LOS ' + o.los + ')' : '')],
     ['RX', o.rx !== '' ? o.rx + ' dBm' : '-'],
@@ -2598,13 +2598,13 @@ function tabSistem() {
     ['Jarak', o.range !== '' ? o.range + ' km' : '-'],
     ['Link', o.linkTime || '-'],
     ['PON TX/RX paket', (o.ponTx == null ? '-' : o.ponTx) + ' / ' + (o.ponRx == null ? '-' : o.ponRx)]
-  ]) + opticTrendHtml() + '<p class="dim" style="font-size:13px">Ambang alarm kustom hanya bisa diubah di UI asli.</p>' +
-    stockLink(OPTIC_PAGE, 'Buka halaman optik asli') + '</div>'
-    : emptyState('Data optik tak terbaca', 'Halaman optik tidak dikembalikan.');
-  out += '<h2 class="sec"><span class="n">4</span> Provisioning layanan</h2>';
+  ]) + opticTrendHtml() + '<p class="dim" style="font-size:13px">Custom alarm thresholds can only be changed in the stock UI.</p>' +
+    stockLink(OPTIC_PAGE, 'Open stock optics page') + '</div>'
+    : emptyState('Optics data not read', 'The optics page was not returned.');
+  out += '<h2 class="sec"><span class="n">4</span> Service provisioning</h2>';
   out += S.prov ? '<div class="panel">' + S.prov.map(function (c) {
     return '<div class="checkrow"><span class="dot ' + c[0] + '"></span><div><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + '</span></div></div>';
-  }).join('') + '</div>' : (S.ontReg ? '<div class="panel">' + kvHtml([['ONU-ID', S.ontReg.id || '-'], ['Status', S.ontReg.status + (S.ontReg.status === 'O5' ? ' (terdaftar)' : '')], ['PON', S.ontReg.pon || '-'], ['Match OLT', S.ontReg.match || '-']]) + '</div>' : emptyState('Data provisioning tak terbaca', 'Status registrasi tidak dikembalikan.'));
+  }).join('') + '</div>' : (S.ontReg ? '<div class="panel">' + kvHtml([['ONU-ID', S.ontReg.id || '-'], ['Status', S.ontReg.status + (S.ontReg.status === 'O5' ? ' (terdaftar)' : '')], ['PON', S.ontReg.pon || '-'], ['Match OLT', S.ontReg.match || '-']]) + '</div>' : emptyState('Provisioning data not read', 'Registration status was not returned.'));
   var hasReg = S.voip.some(function (v) { return v.regtime; });
   var voipRows = S.voip.map(function (v) {
     var errId = VOIP_ERR_ID[v.regerr] != null ? VOIP_ERR_ID[v.regerr] : v.regerr;
@@ -2620,7 +2620,7 @@ function tabSistem() {
   out += '<h2 class="sec"><span class="n">5</span>' + ICONS.phone + ' VoIP (' + S.voip.length + ' line)</h2><div class="panel">' +
     '<div class="toolbar"><button class="btn danger" id="voip-restart">Restart VoIP</button></div><div class="msg" id="voip-msg"></div>' +
     (voipRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>No</th><th>URI</th><th>User</th><th>POTS</th><th>Status</th><th>Call</th><th>Error</th>' + (hasReg ? '<th>RegTime</th>' : '') + '</tr></thead><tbody>' + voipRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Data VoIP tidak dikembalikan router.</p></div>') + '</div>';
+      : '<div class="state"><p class="t">Not read</p><p>The router did not return VoIP data.</p></div>') + '</div>';
   var ethRows = S.eth.map(function (p) {
     return '<tr><td data-h="Port" class="mono">LAN' + esc(p.port) + '</td>' +
       '<td data-h="Mode">' + esc(p.mode ? p.mode + '-duplex' : '-') + '</td>' +
@@ -2629,9 +2629,9 @@ function tabSistem() {
       '<td data-h="RX" class="mono">' + esc(fmtBytes(p.rxB)) + ' / ' + p.rxP + ' pkt</td>' +
       '<td data-h="TX" class="mono">' + esc(fmtBytes(p.txB)) + ' / ' + p.txP + ' pkt</td></tr>';
   }).join('');
-  out += '<h2 class="sec"><span class="n">6</span> Port Ethernet</h2><div class="panel">' +
+  out += '<h2 class="sec"><span class="n">6</span> Ethernet ports</h2><div class="panel">' +
     (ethRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Port</th><th>Mode</th><th>Link</th><th>Speed</th><th>RX</th><th>TX</th></tr></thead><tbody>' + ethRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Data port tidak dikembalikan.</p></div>') + '</div>';
+      : '<div class="state"><p class="t">Not read</p><p>Port data was not returned.</p></div>') + '</div>';
   var hn = S.homenet;
   var hnHas = hn && (hn.aps.length || hn.ssids.length || hn.plc.length);
   var apRows = hn ? hn.aps.map(function (a) {
@@ -2639,8 +2639,8 @@ function tabSistem() {
       '<td data-h="SN" class="mono">' + esc(a.sn || '-') + '</td>' +
       '<td data-h="FW" class="mono">' + esc(a.sw || '-') + '</td>' +
       '<td data-h="Uptime">' + esc(a.uptime || '-') + '</td>' +
-      '<td data-h="Kanal" class="mono">' + esc(a.channel || '-') + '</td>' +
-      '<td data-h="Online"><span class="pill ' + (a.online === '1' ? 'on' : '') + '">' + esc(a.online === '1' ? 'Ya' : '-') + '</span></td></tr>';
+      '<td data-h="Channel" class="mono">' + esc(a.channel || '-') + '</td>' +
+      '<td data-h="Online"><span class="pill ' + (a.online === '1' ? 'on' : '') + '">' + esc(a.online === '1' ? 'Yes' : '-') + '</span></td></tr>';
   }).join('') : '';
   var topoRows = S.topo.map(function (t) {
     return '<tr><td data-h="Tipe">' + esc(t.type || '-') + '</td>' +
@@ -2651,81 +2651,81 @@ function tabSistem() {
       '<td data-h="RX" class="mono">' + esc(t.rx || '-') + '</td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">7</span> Home Network</h2><div class="panel">' +
-    kvHtml([['Mode repeater', S.repeater ? (S.repeater.on ? 'Aktif' + (S.repeater.ssid ? ' (' + S.repeater.ssid + ')' : '') : 'Mati') : 'tak terbaca']]) +
-    '<div class="toolbar"><button class="btn" id="topo-q">Muat topologi</button></div><div class="msg" id="topo-msg"></div>' +
-    (hnHas ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Tipe</th><th>SN</th><th>FW</th><th>Uptime</th><th>Kanal</th><th>Online</th></tr></thead><tbody>' + apRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tidak ada AP eksternal</p><p>Hanya ONT utama di jaringan ini.</p></div>') +
+    kvHtml([['Repeater mode', S.repeater ? (S.repeater.on ? 'On' + (S.repeater.ssid ? ' (' + S.repeater.ssid + ')' : '') : 'Off') : 'not read']]) +
+    '<div class="toolbar"><button class="btn" id="topo-q">Load topology</button></div><div class="msg" id="topo-msg"></div>' +
+    (hnHas ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Tipe</th><th>SN</th><th>FW</th><th>Uptime</th><th>Channel</th><th>Online</th></tr></thead><tbody>' + apRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">No external AP</p><p>Only the main ONT on this network.</p></div>') +
     (topoRows ? '<h3 style="font-size:14px;margin:14px 0 6px">Topologi</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Tipe</th><th>MAC</th><th>Level</th><th>Speed</th><th>TX</th><th>RX</th></tr></thead><tbody>' + topoRows + '</tbody></table></div>' : '') + '</div>';
   var t = S.sntp;
-  out += '<h2 class="sec"><span class="n">8</span> Waktu (SNTP)</h2>';
+  out += '<h2 class="sec"><span class="n">8</span> Time (SNTP)</h2>';
   out += t ? '<div class="panel">' + kvHtml([
-    ['Sinkron otomatis', t.enabled ? 'Aktif' : 'Mati'],
+    ['Sinkron otomatis', t.enabled ? 'On' : 'Off'],
     ['NTP 1', t.ntp1 || '-'], ['NTP 2', t.ntp2 || '-'], ['NTP 3', t.ntp3 || '-'], ['NTP 4', t.ntp4 || '-'],
     ['Zona waktu', t.tz || '-'], ['Siklus sinkron', t.interval ? t.interval + ' detik' : '-'],
-    ['WAN SNTP', t.wan || '-'], ['DST', t.dst ? 'Aktif' : 'Mati']
+    ['WAN SNTP', t.wan || '-'], ['DST', t.dst ? 'On' : 'Off']
   ]) +
-    '<div class="warnbox">Jam salah merusak timestamp log dan DHCP. Zona waktu dan DST hanya via UI asli.</div>' +
+    '<div class="warnbox">A wrong clock corrupts log timestamps and DHCP. Time zone and DST only via the stock UI.</div>' +
     '<div class="formline"><label class="check"><input type="checkbox" id="sntp-enable"' + (t.enabled ? ' checked' : '') + '> Sinkron otomatis</label></div>' +
     ntpFieldHtml(1, t.ntp1) + ntpFieldHtml(2, t.ntp2) +
     '<div class="formline"><div class="field"><label for="sntp-ntp3">NTP 3</label><input type="text" id="sntp-ntp3" value="' + esc(t.ntp3) + '"></div>' +
     '<div class="field"><label for="sntp-ntp4">NTP 4</label><input type="text" id="sntp-ntp4" value="' + esc(t.ntp4) + '"></div></div>' +
     '<div class="formline"><div class="field"><label for="sntp-wan">WAN SNTP</label><input type="text" id="sntp-wan" value="' + esc(t.wan) + '"></div>' +
-    '<button class="btn primary" id="sntp-save">Simpan SNTP</button></div><div class="msg" id="sntp-msg"></div></div>'
-    : emptyState('Data SNTP tak terbaca', 'Halaman waktu tidak dikembalikan router.');
+    '<button class="btn primary" id="sntp-save">Save SNTP</button></div><div class="msg" id="sntp-msg"></div></div>'
+    : emptyState('SNTP data not read', 'The router did not return the time page.');
   var arpRows = S.arp.map(function (e) {
-    return '<tr><td data-h="Status"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'Aktif' : 'Mati') + '</span></td>' +
+    return '<tr><td data-h="Status"><span class="pill ' + (e.enabled ? 'on' : 'off') + '">' + (e.enabled ? 'On' : 'Off') + '</span></td>' +
       '<td data-h="WAN" class="mono">' + esc(e.wan || '-') + '</td>' +
       '<td data-h="Interval" class="mono">' + esc(e.interval ? e.interval + ' dtk' : '-') + '</td>' +
       '<td data-h="Ulangi" class="mono">' + esc(e.repeat || '-') + '</td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">9</span> ARP Ping (' + S.arp.length + ')</h2><div class="panel">' +
     (arpRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Status</th><th>WAN</th><th>Interval</th><th>Ulangi</th></tr></thead><tbody>' + arpRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Belum ada entri</p><p>Jalankan sekali dari UI asli, lalu muat ulang.</p></div>') +
+      : '<div class="state"><p class="t">No entries yet</p><p>Run it once from the stock UI, then reload.</p></div>') +
     '<div class="formline"><label class="check"><input type="checkbox" id="arp-enable" checked> Aktif</label>' +
     '<div class="field"><label for="arp-wan">WAN</label><select id="arp-wan" class="sel">' +
     S.wan.filter(function (w) { return w.domain; }).map(function (w) { return '<option value="' + esc(w.domain) + '">' + esc(w.name || w.service) + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label for="arp-interval">Interval (dtk)</label><input type="text" id="arp-interval" value="60"></div>' +
     '<div class="field"><label for="arp-repeat">Ulangi</label><input type="text" id="arp-repeat" value="3"></div>' +
     '<button class="btn primary" id="arp-run">Jalankan</button></div><div class="msg" id="arp-msg"></div>' +
-    stockLink(ARPPING_PAGE, 'Buka ARP Ping asli') + '</div>';
+    stockLink(ARPPING_PAGE, 'Open stock ARP Ping') + '</div>';
   var userRows = S.users.map(function (u) {
-    return '<tr><td data-h="Nama">' + esc(u.name) + '</td>' +
+    return '<tr><td data-h="Name">' + esc(u.name) + '</td>' +
       '<td data-h="Flag" class="mono">' + esc(u.f1 + ', ' + u.f2) + '</td></tr>';
   }).join('');
   out += '<h2 class="sec"><span class="n">10</span> Akun (' + S.users.length + ')</h2><div class="panel">' +
-    (userRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Nama</th><th>Flag</th></tr></thead><tbody>' + userRows + '</tbody></table></div>'
-      : '<div class="state"><p class="t">Tak terbaca</p><p>Daftar akun tidak dikembalikan.</p></div>') +
-    '<h3 style="font-size:14px;margin:16px 0 6px">Siapkan sandi akun' + (S.role ? ' ' + esc(S.role.user) : '') + '</h3>' +
+    (userRows ? '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Name</th><th>Flag</th></tr></thead><tbody>' + userRows + '</tbody></table></div>'
+      : '<div class="state"><p class="t">Not read</p><p>The account list was not returned.</p></div>') +
+    '<h3 style="font-size:14px;margin:16px 0 6px">Prepare account password' + (S.role ? ' ' + esc(S.role.user) : '') + '</h3>' +
     '<div class="warnbox">Konsol memvalidasi sandi baru lalu menyalinnya. Pengiriman langsung sengaja dimatikan: cara firmware ini menyandikan sandi (mungkin base64 seperti login) dan node akun belum terverifikasi, dan salah bisa mengunci router sampai reset pabrik. Selesaikan di UI asli di bawah, jalur yang dijamin aman.</div>' +
-    '<div class="formline"><div class="field"><label for="acc-old">Sandi lama</label><div class="pw-wrap"><input type="password" id="acc-old" autocomplete="off"><button class="btn" data-eyetarget="acc-old" title="Lihat sandi" aria-label="Lihat sandi">' + ICONS.eye + '</button></div></div></div>' +
-    '<div class="formline"><div class="field"><label for="acc-new">Sandi baru</label><div class="pw-wrap"><input type="password" id="acc-new" autocomplete="new-password" name="hgkonsol-acc-new"><button class="btn" data-eyetarget="acc-new" title="Lihat sandi" aria-label="Lihat sandi">' + ICONS.eye + '</button></div></div>' +
-    '<div class="field"><label for="acc-new2">Ulangi sandi baru</label><input type="password" id="acc-new2" autocomplete="new-password" name="hgkonsol-acc-new2"></div>' +
-    '<button class="btn primary" id="acc-pw-save">Validasi dan salin</button></div><div class="msg" id="acc-pw-msg"></div>' +
-    '<p class="dim" style="font-size:12px;margin-top:10px">Atau lewat UI asli:</p>' +
-    stockLink(USERS_PAGE, 'Buka manajemen akun') + '</div>';
-  var fwFound = S.fwpage ? '<p>Versi saat ini: <b class="mono">' + esc(S.sys ? S.sys.fw : '-') + '</b>. Halaman upgrade terdeteksi: <span class="mono">' + esc(S.fwpage.path) + '</span>' + (S.fwpage.title ? ' (' + esc(S.fwpage.title) + ')' : '') + '.</p>' : '<p>Versi saat ini: <b class="mono">' + esc(S.sys ? S.sys.fw : '-') + '</b>.</p>';
+    '<div class="formline"><div class="field"><label for="acc-old">Old password</label><div class="pw-wrap"><input type="password" id="acc-old" autocomplete="off"><button class="btn" data-eyetarget="acc-old" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div></div>' +
+    '<div class="formline"><div class="field"><label for="acc-new">New password</label><div class="pw-wrap"><input type="password" id="acc-new" autocomplete="new-password" name="hgkonsol-acc-new"><button class="btn" data-eyetarget="acc-new" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
+    '<div class="field"><label for="acc-new2">Confirm new password</label><input type="password" id="acc-new2" autocomplete="new-password" name="hgkonsol-acc-new2"></div>' +
+    '<button class="btn primary" id="acc-pw-save">Validate and copy</button></div><div class="msg" id="acc-pw-msg"></div>' +
+    '<p class="dim" style="font-size:12px;margin-top:10px">Or via the stock UI:</p>' +
+    stockLink(USERS_PAGE, 'Open account management') + '</div>';
+  var fwFound = S.fwpage ? '<p>Current version: <b class="mono">' + esc(S.sys ? S.sys.fw : '-') + '</b>. Halaman upgrade terdeteksi: <span class="mono">' + esc(S.fwpage.path) + '</span>' + (S.fwpage.title ? ' (' + esc(S.fwpage.title) + ')' : '') + '.</p>' : '<p>Current version: <b class="mono">' + esc(S.sys ? S.sys.fw : '-') + '</b>.</p>';
   out += '<h2 class="sec"><span class="n">fw</span> Firmware</h2><div class="panel"><div class="state" style="text-align:left">' +
     fwFound +
-    '<div class="warnbox">UI ini memakai versi dari server (pilih versi, Update, Restart). File .bin salah model atau versi bisa brick permanen.</div>' +
+    '<div class="warnbox">This UI uses the server version (pick a version, Update, Restart). A .bin of the wrong model or version can brick it permanently.</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    (S.fwpage ? stockLink(S.fwpage.path, 'Buka halaman upgrade asli') : stockLink('index.asp', 'Cari di UI asli')) +
+    (S.fwpage ? stockLink(S.fwpage.path, 'Open stock upgrade page') : stockLink('index.asp', 'Search in stock UI')) +
     '</div></div></div>';
-  out += '<h2 class="sec"><span class="n">cfg</span> Berkas konfigurasi</h2><div class="panel"><div class="state" style="text-align:left">' +
-    '<p>Unduh salinan config sebagai cadangan. Aman, tanpa restart.</p>' +
-    '<div class="warnbox">Berkas berisi sandi WiFi/PPPoE plaintext. Simpan aman, jangan bagikan.</div>' +
-    '<button class="btn primary" id="cfg-dl">Unduh config</button><div class="msg" id="cfg-msg"></div>' +
+  out += '<h2 class="sec"><span class="n">cfg</span> Config file</h2><div class="panel"><div class="state" style="text-align:left">' +
+    '<p>Download a copy of the config as a backup. Safe, no restart.</p>' +
+    '<div class="warnbox">The file contains plaintext WiFi/PPPoE passwords. Store it safely, do not share it.</div>' +
+    '<button class="btn primary" id="cfg-dl">Download config</button><div class="msg" id="cfg-msg"></div>' +
     '<p class="dim" style="margin:12px 0 6px">Lab config (100% lokal di browser, tak dikirim ke mana pun). Terima XML biasa atau config terenkripsi (container tipe 1 atau CFG). Field terenkripsi ($1/$2) ikut didekripsi.</p>' +
-    '<div class="formline"><input type="file" id="cfg-file" accept=".xml,.cfg,.bin,text/xml,application/octet-stream"><button class="btn" id="cfg-an">Analisis</button><button class="btn primary" id="cfg-live">Audit dari router</button></div><div class="msg" id="cfg-an-msg"></div>' +
+    '<div class="formline"><input type="file" id="cfg-file" accept=".xml,.cfg,.bin,text/xml,application/octet-stream"><button class="btn" id="cfg-an">Analisis</button><button class="btn primary" id="cfg-live">Audit from router</button></div><div class="msg" id="cfg-an-msg"></div>' +
     '<div id="cfg-an-out"></div>' +
-    '<div id="cfg-patchrow" style="display:none"><div class="formline"><div class="field"><label for="cfg-target">Akun target</label><input id="cfg-target" type="text" autocomplete="off" spellcheck="false" value="telecomadmin" placeholder="telecomadmin / Support / Admin"></div>' +
-    '<div class="field"><label for="cfg-newpass">Sandi baru akun target</label><input id="cfg-newpass" type="text" autocomplete="off" spellcheck="false" placeholder="min 4, huruf/angka/!@#$_.+-"></div>' +
-    '<button class="btn primary" id="cfg-patch">Buat patched + unduh</button></div><div class="msg" id="cfg-patch-msg"></div></div>' +
-    '<div id="cfg-uprow" style="display:none"><div class="warnbox">Upload me-restart router. File salah = brick. Wajib punya cadangan config asli.</div>' +
+    '<div id="cfg-patchrow" style="display:none"><div class="formline"><div class="field"><label for="cfg-target">Target account</label><input id="cfg-target" type="text" autocomplete="off" spellcheck="false" value="telecomadmin" placeholder="telecomadmin / Support / Admin"></div>' +
+    '<div class="field"><label for="cfg-newpass">New password for target account</label><input id="cfg-newpass" type="text" autocomplete="off" spellcheck="false" placeholder="min 4, huruf/angka/!@#$_.+-"></div>' +
+    '<button class="btn primary" id="cfg-patch">Build patched + download</button></div><div class="msg" id="cfg-patch-msg"></div></div>' +
+    '<div id="cfg-uprow" style="display:none"><div class="warnbox">Upload restarts the router. A wrong file bricks it. You must have an original config backup.</div>' +
     '<div id="cfg-crackrow" style="display:none;margin-top:10px"><p class="dim" id="cfg-crack-tgt" style="margin:0 0 4px"></p>' +
     '<p class="dim mono" id="cfg-crack-hash" style="font-size:11px;word-break:break-all;margin:0 0 6px"></p>' +
     '<label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="cfg-crack-def" checked> Daftar bawaan (' + CRACK_DEFAULTS.length + ')</label>' +
-    '<textarea id="cfg-crack-words" rows="3" class="sel" style="padding:8px" placeholder="Sandi kustom, 1 per baris"></textarea>' +
-    '<div class="toolbar" style="margin-top:8px"><button class="btn primary" id="cfg-crack-go">Mulai</button><button class="btn" id="cfg-crack-stop">Berhenti</button><button class="btn" id="cfg-crack-hc">Salin hashcat</button></div>' +
+    '<textarea id="cfg-crack-words" rows="3" class="sel" style="padding:8px" placeholder="Custom passwords, one per line"></textarea>' +
+    '<div class="toolbar" style="margin-top:8px"><button class="btn primary" id="cfg-crack-go">Mulai</button><button class="btn" id="cfg-crack-stop">Berhenti</button><button class="btn" id="cfg-crack-hc">Copy hashcat</button></div>' +
     '<div class="progress" style="margin-top:8px"><div class="bar" id="cfg-crack-bar" style="width:0%"></div></div>' +
     '<div class="msg" id="cfg-crack-msg"></div></div>' +
     '<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="cfg-backup"> Saya sudah simpan config asli</label>' +
@@ -2765,34 +2765,34 @@ async function loadPubIp() {
 }
 async function loadNetHome() {}
 function tabBantuan() {
-  var ispHtml = '<h2 class="sec"><span class="n">a</span> Lapor ke ISP</h2><div class="panel">' +
-    '<p class="dim" style="margin:0 0 8px">Kumpulkan info penting dari konsol lalu kirim ke ISP kamu saat ada gangguan.</p>' +
+  var ispHtml = '<h2 class="sec"><span class="n">a</span> Report to ISP</h2><div class="panel">' +
+    '<p class="dim" style="margin:0 0 8px">Collect key info from the console and send it to your ISP when something breaks.</p>' +
     '<h3 style="font-size:14px;margin:14px 0 6px">Template lapor gangguan</h3>' +
     '<pre class="mono" style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 12px">' + esc(NH_REPORT) + '</pre>' +
-    '<div class="toolbar"><button class="btn" id="nh-copy">Salin template</button></div><div class="msg" id="nh-msg"></div>' +
+    '<div class="toolbar"><button class="btn" id="nh-copy">Copy template</button></div><div class="msg" id="nh-msg"></div>' +
     '<p class="dim" style="font-size:12px;margin-top:10px">Lampirkan status WAN dan RX optik dari tab Sistem, plus Laporan di tab Bantuan &gt; Tentang.</p></div>';
   var supHtml = '<h2 class="sec"><span class="n">b</span>' + ICONS.help + ' Support</h2><div class="panel"><div class="state" style="text-align:left">' +
     (S.support
-      ? '<p>Halaman support terdeteksi: <span class="mono">' + esc(S.support.path) + '</span>' + (S.support.title ? ' (' + esc(S.support.title) + ')' : '') + '.</p>' + stockLink(S.support.path, 'Buka halaman support')
-      : '<p>Halaman support tidak ditemukan di path umum (kemungkinan kustom carrier).</p>' + stockLink('index.asp', 'Cari di UI asli')) +
+      ? '<p>Support page detected: <span class="mono">' + esc(S.support.path) + '</span>' + (S.support.title ? ' (' + esc(S.support.title) + ')' : '') + '.</p>' + stockLink(S.support.path, 'Open support page')
+      : '<p>Support page not found at common paths (possibly carrier-custom).</p>' + stockLink('index.asp', 'Search in stock UI')) +
     '</div></div>';
   var attrHtml = '<h2 class="sec"><span class="n">e</span> Atribusi (' + ATTRIBUTIONS.length + ')</h2><div class="panel">' +
-    '<p class="dim" style="font-size:13px;margin:0 0 8px">Protokol konsol ini dipetakan dari riset open-source berikut.</p>' +
+    '<p class="dim" style="font-size:13px;margin:0 0 8px">Protocols here were mapped from the open-source research below.</p>' +
     ATTRIBUTIONS.map(function (a) {
       return '<div class="attr"><a href="' + esc(a[1]) + '" target="_blank" rel="noopener">' + esc(a[0]) + '</a><span>' + esc(a[2]) + '</span></div>';
     }).join('') + '</div>';
   var aboutHtml = '<h2 class="sec"><span class="n">f</span> Tentang</h2><div class="panel">' +
-    kvHtml([['Konsol', 'v' + KONSOL_VER], ['Target', 'HG8245H5 V5R019C00S105'], ['Prinsip', 'Kredensial hanya ke router, tanpa server luar']]) +
-    '<div class="toolbar"><button class="btn primary" id="diag-report">Laporan untuk ISP</button><button class="btn" id="snap-dl">Unduh snapshot</button><button class="btn" id="snap-copy">Salin snapshot</button></div><div class="msg" id="snap-msg"></div><p class="dim" style="font-size:12px">Laporan: ringkasan status untuk ISP. Snapshot: data mentah tanpa sandi untuk debugging.</p></div>';
+    kvHtml([['Konsol', 'v' + KONSOL_VER], ['Target', 'HG8245H5 V5R019C00S105'], ['Prinsip', 'Credentials only to the router, no external server']]) +
+    '<div class="toolbar"><button class="btn primary" id="diag-report">Report for ISP</button><button class="btn" id="snap-dl">Download snapshot</button><button class="btn" id="snap-copy">Copy snapshot</button></div><div class="msg" id="snap-msg"></div><p class="dim" style="font-size:12px">Report: a status summary for your ISP. Snapshot: raw data without passwords for debugging.</p></div>';
   var labHtml = '<h2 class="sec"><span class="n">c</span> Lab endpoint</h2><div class="panel">' +
-    '<p class="dim" style="font-size:13px;margin:0 0 8px">Pindai halaman tersembunyi dengan sesi aktif (GET saja, aman). Klik Dump di tiap baris berdata, tempel semuanya ke saya.</p>' +
-    '<div class="toolbar"><button class="btn primary" id="lab-run">Mulai pindai (' + LAB_PATHS.length + ' path)</button><button class="btn" id="lab-copy">Salin laporan</button></div>' +
+    '<p class="dim" style="font-size:13px;margin:0 0 8px">Scan hidden pages with the active session (GET only, safe). Click Dump on each data row and paste it all to me.</p>' +
+    '<div class="toolbar"><button class="btn primary" id="lab-run">Start scan (' + LAB_PATHS.length + ' path)</button><button class="btn" id="lab-copy">Copy report</button></div>' +
     '<div class="msg" id="lab-msg"></div>' +
-    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Path</th><th>Status</th><th>Byte</th><th>Info</th><th></th></tr></thead><tbody id="lab-rows">' + labRowsHtml() + '</tbody></table></div></div>';
-  var expertHtml = '<h2 class="sec"><span class="n">d</span> Mode ahli</h2><div class="panel">' +
-    '<p style="font-size:14px"><b>Telnet resmi:</b> login telecomadmin, buka Advanced &gt; Security &gt; Device Access Control, New, izinkan TELNET dari LAN. Verifikasi: <span class="mono">telnet ' + esc(ROUTER_HOST) + '</span> lalu banner Huawei Home Gateway. Matikan lagi setelah pakai, jangan dari WAN.</p>' +
-    '<p style="font-size:14px"><b>Ping dari router:</b> ada di UI asli (Maintenance &gt; Maintenance: Target + WAN + Start).</p>' +
-    '<div class="warnbox">JANGAN factory reset (tombol fisik, menu restore, node reset): menghapus config PPPoE/VLAN, internet mati sampai provisioning ulang.</div></div>';
+    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Path</th><th>Status</th><th>Bytes</th><th>Info</th><th></th></tr></thead><tbody id="lab-rows">' + labRowsHtml() + '</tbody></table></div></div>';
+  var expertHtml = '<h2 class="sec"><span class="n">d</span> Expert mode</h2><div class="panel">' +
+    '<p style="font-size:14px"><b>Official Telnet:</b> login telecomadmin, buka Advanced &gt; Security &gt; Device Access Control, New, izinkan TELNET dari LAN. Verifikasi: <span class="mono">telnet ' + esc(ROUTER_HOST) + '</span> lalu banner Huawei Home Gateway. Matikan lagi setelah pakai, jangan dari WAN.</p>' +
+    '<p style="font-size:14px"><b>Ping from router:</b> ada di UI asli (Maintenance &gt; Maintenance: Target + WAN + Start).</p>' +
+    '<div class="warnbox">DO NOT factory reset (physical button, restore menu, node reset): it wipes the PPPoE/VLAN config, internet stays down until re-provisioning.</div></div>';
   return ispHtml + supHtml + labHtml + expertHtml + attrHtml + aboutHtml;
 }
 
@@ -2830,7 +2830,7 @@ function serverBase() {
   try { if (window.__HGKONSOL_SERVER) return String(window.__HGKONSOL_SERVER).replace(/\/+$/, ''); } catch (e) {}
   return 'http://127.0.0.1:18745';
 }
-var WAP_QUICK = [['Versi', 'display version'], ['Sistem', 'display sysinfo'], ['CPU', 'display cpu info'], ['Memori', 'display memory info'], ['Optik', 'display optic'], ['Klien WiFi', 'display wifi associate'], ['Sinyal', 'display wlan stainfo'], ['Tetangga', 'display wifi neighbor'], ['SN', 'display sn'], ['Info perangkat', 'display deviceInfo'], ['ONU', 'display onu info'], ['Mode optik', 'display optmode'], ['Suhu board', 'display board-temperatures']];
+var WAP_QUICK = [['Versi', 'display version'], ['Sistem', 'display sysinfo'], ['CPU', 'display cpu info'], ['Memori', 'display memory info'], ['Optik', 'display optic'], ['Klien WiFi', 'display wifi associate'], ['Sinyal', 'display wlan stainfo'], ['Tetangga', 'display wifi neighbor'], ['SN', 'display sn'], ['Device info', 'display deviceInfo'], ['ONU', 'display onu info'], ['Mode optik', 'display optmode'], ['Board temp', 'display board-temperatures']];
 async function telnetRun(cmd) {
   var res;
   try {
@@ -2842,17 +2842,17 @@ async function telnetRun(cmd) {
   if (!j) throw new Error('bridge-down');
   return j;
 }
-function bridgeOldMsg(e) { return e && e.message === 'bridge-old' ? 'Server konsol versi lama. Restart jalan.cmd (Ctrl+C, dobel-klik lagi).' : 'Bridge tak terjangkau. Pastikan jalan.cmd nyala.'; }
+function bridgeOldMsg(e) { return e && e.message === 'bridge-old' ? 'Server konsol versi lama. Restart jalan.cmd (Ctrl+C, dobel-klik lagi).' : 'Bridge unreachable. Make sure jalan.cmd is running.'; }
 async function onWapRun(cmd) {
   var msg = document.getElementById('wap-msg'), out = document.getElementById('wap-out');
   if (!msg || !out) return;
-  if (!S.telnetPw) { msg.className = 'msg err'; msg.textContent = 'Isi sandi root dulu.'; return; }
+  if (!S.telnetPw) { msg.className = 'msg err'; msg.textContent = 'Enter the root password first.'; return; }
   msg.className = 'msg'; msg.textContent = 'Menjalankan ' + cmd + '…'; out.style.display = 'none';
   document.getElementById('wap-copy').style.display = 'none';
   try {
     var r = await telnetRun(cmd);
     if (r.ok) {
-      out.textContent = r.output || '(kosong)';
+      out.textContent = r.output || '(empty)';
       out.style.display = '';
       document.getElementById('wap-copy').style.display = '';
       msg.className = 'msg ok'; msg.textContent = 'OK (' + (r.output || '').length + ' byte).';
@@ -2862,43 +2862,43 @@ async function onWapRun(cmd) {
 async function onSigLoad() {
   var msg = document.getElementById('sig-msg'), out = document.getElementById('sig-out');
   if (!msg || !out) return;
-  if (!S.telnetPw) { msg.className = 'msg err'; msg.textContent = 'Isi sandi root di sub WAP CLI dulu.'; return; }
+  if (!S.telnetPw) { msg.className = 'msg err'; msg.textContent = 'Enter the root password in the WAP CLI sub first.'; return; }
   msg.className = 'msg'; msg.textContent = 'Membaca sinyal via Telnet…'; out.innerHTML = '';
   try {
     var r = await telnetRun('display wlan stainfo');
     if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.error || 'Gagal.'; return; }
     var rows = parseStainfo(r.output);
-    if (!rows.length) { msg.className = 'msg err'; msg.textContent = 'Tak ada STA terbaca.'; return; }
+    if (!rows.length) { msg.className = 'msg err'; msg.textContent = 'No STA read.'; return; }
     out.innerHTML = '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>MAC</th><th>SSID</th><th>Band</th><th>RSSI</th><th>Kualitas</th><th>Tx</th></tr></thead><tbody>' +
       rows.map(function (s) {
         return '<tr><td data-h="MAC" class="mono">' + esc(s.mac) + '</td><td data-h="SSID">' + esc(s.ssid) + '</td><td data-h="Band" class="mono">' + esc(s.band) + '</td><td data-h="RSSI" class="mono">' + esc(s.rssi) + '</td><td data-h="Kualitas" class="mono">' + esc(s.quality) + '</td><td data-h="Tx" class="mono">' + esc(s.tx) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
-    msg.className = 'msg ok'; msg.textContent = rows.length + ' perangkat, terkuat di atas.';
+    msg.className = 'msg ok'; msg.textContent = rows.length + ' devices, strongest first.';
   } catch (e) { msg.className = 'msg err'; msg.textContent = bridgeOldMsg(e); }
 }
 function tabSuper() {
   var rl = S.role ? esc(S.role.user) + ' · ' + (S.role.type === '0' ? 'Super-admin' : (S.role.type === '1' ? 'Biasa' : '?')) : 'Tak diketahui';
   var cli = '<h2 class="sec"><span class="n">a</span>WAP CLI</h2><div class="panel">' +
-    '<p class="dim" style="margin-top:0">Web: <b>' + rl + '</b> · ' + stockLink('html/ssmp/accoutcfg/account.asp', 'Ganti sandi (UI asli)') + '</p>' +
-    '<p class="dim">Perintah display (baca saja) via server konsol ke Telnet root. Sandi hanya di memori tab ini, tak disimpan.</p>' +
-    '<div class="formline"><div class="field"><label for="wap-pw">Sandi root</label><input id="wap-pw" type="password" autocomplete="new-password" name="hgkonsol-new-rootpw" value="' + esc(S.telnetPw) + '"></div></div>' +
-    '<p class="dim" style="font-size:12px;margin:0 0 8px">Bukan sandi web Support/Admin. Ini sandi akun root Telnet. Lupa? Sistem &gt; Config &gt; Audit dari router.</p>' +
+    '<p class="dim" style="margin-top:0">Web: <b>' + rl + '</b> · ' + stockLink('html/ssmp/accoutcfg/account.asp', 'Change password (stock UI)') + '</p>' +
+    '<p class="dim">display commands (read-only) via the console server to root Telnet. The password stays in this tab only, not stored.</p>' +
+    '<div class="formline"><div class="field"><label for="wap-pw">Root password</label><input id="wap-pw" type="password" autocomplete="new-password" name="hgkonsol-new-rootpw" value="' + esc(S.telnetPw) + '"></div></div>' +
+    '<p class="dim" style="font-size:12px;margin:0 0 8px">Not the Support/Admin web password. This is the root Telnet account password. Forgot it? System &gt; Config &gt; Audit from router.</p>' +
     '<div class="toolbar" role="group" aria-label="Perintah cepat">' + WAP_QUICK.map(function (q, i) { return '<button class="btn small" data-wap="' + i + '">' + esc(q[0]) + '</button>'; }).join('') + '</div>' +
     '<div class="formline"><div class="field" style="flex:1"><label for="wap-cmd">Perintah custom (display …)</label><input id="wap-cmd" type="text" autocomplete="off" spellcheck="false" placeholder="display …"></div><button class="btn primary" id="wap-run">Jalankan</button></div>' +
-    '<div class="msg" id="wap-msg"></div><pre class="term" id="wap-out" style="display:none"></pre><div class="toolbar"><button class="btn small" id="wap-copy" style="display:none">Salin output</button></div></div>';
-  var sig = '<h2 class="sec"><span class="n">b</span>Sinyal WiFi</h2><div class="panel">' +
-    '<p class="dim" style="margin-top:0">RSSI per perangkat dari Telnet (tak tersedia via web).</p>' +
-    '<div class="toolbar"><button class="btn primary" id="sig-load">Muat sinyal</button></div><div class="msg" id="sig-msg"></div><div id="sig-out"></div></div>';
+    '<div class="msg" id="wap-msg"></div><pre class="term" id="wap-out" style="display:none"></pre><div class="toolbar"><button class="btn small" id="wap-copy" style="display:none">Copy output</button></div></div>';
+  var sig = '<h2 class="sec"><span class="n">b</span>WiFi signal</h2><div class="panel">' +
+    '<p class="dim" style="margin-top:0">Per-device RSSI from Telnet (not available over the web).</p>' +
+    '<div class="toolbar"><button class="btn primary" id="sig-load">Load signal</button></div><div class="msg" id="sig-msg"></div><div id="sig-out"></div></div>';
   return cli + sig;
 }
 function render() {
   var root = $('#hgkonsol');
   var bodies = {
     ringkasan: tabRingkasan, wifi: tabWifi, diagnosis: tabDiagnosis,
-    lanjut: tabLanjut, jaringan: tabJaringan, sistem: tabSistem, super: tabSuper, bantuan: tabBantuan
+    lanjut: tabLanjut, network: tabJaringan, sistem: tabSistem, super: tabSuper, bantuan: tabBantuan
   };
   var groups = [['Utama', ['ringkasan', 'wifi', 'diagnosis']], ['Kelola', ['lanjut', 'jaringan', 'sistem', 'super']], ['Info', ['bantuan']]];
-  var icons = { ringkasan: 'home', wifi: 'wifi', diagnosis: 'pulse', lanjut: 'lock', jaringan: 'globe', sistem: 'chip', super: 'term', bantuan: 'help' };
+  var icons = { ringkasan: 'home', wifi: 'wifi', diagnosis: 'pulse', lanjut: 'lock', network: 'globe', sistem: 'chip', super: 'term', bantuan: 'help' };
   var names = {};
   TABS.forEach(function (t) { names[t[0]] = t[1]; });
   var bodyHtml = '';
@@ -2906,7 +2906,7 @@ function render() {
   catch (e) {
     S.tab = 'ringkasan';
     try { bodyHtml = bodies.ringkasan(); }
-    catch (e2) { bodyHtml = '<div class="panel"><div class="state"><p class="t">Gagal render</p><p>Muat ulang halaman.</p></div></div>'; }
+    catch (e2) { bodyHtml = '<div class="panel"><div class="state"><p class="t">Render failed</p><p>Reload the page.</p></div></div>'; }
   }
   root.innerHTML =
     '<div class="shell"><aside class="side">' +
@@ -2918,15 +2918,15 @@ function render() {
       }).join('');
     }).join('') + '</div></nav>' +
     '<div class="s-actions">' +
-    '<button class="btn" id="btn-theme" title="Tema gelap, terang, atau ikut sistem">' + themeLabel() + '</button>' +
-    '<button class="btn" id="btn-palette" title="Cari halaman (Ctrl K)">' + ICONS.search + ' Cari</button>' +
-    '<button class="btn" id="btn-refresh">' + ICONS.refresh + ' Muat ulang</button>' +
+    '<button class="btn" id="btn-theme" title="Theme dark, light, or follow system">' + themeLabel() + '</button>' +
+    '<button class="btn" id="btn-palette" title="Find page (Ctrl K)">' + ICONS.search + ' Cari</button>' +
+    '<button class="btn" id="btn-refresh">' + ICONS.refresh + ' Reload</button>' +
     '<button class="btn danger" id="btn-reboot">' + ICONS.power + ' Reboot</button>' +
     '<button class="btn" id="btn-stock">' + ICONS.revert + ' UI asli</button>' +
     '<button class="btn" id="btn-logout">' + ICONS.out + ' Keluar</button></div>' +
     '</aside><main class="main"><div class="wrap">' +
     '<div id="tab-body" role="tabpanel" aria-labelledby="tab-' + S.tab + '">' + bodyHtml + '</div>' +
-    '<div class="foot"><span>Data langsung dari router, tanpa server luar.</span><span>Menyimpan WiFi membuat radio reconnect sebentar.</span><span>Konsol v' + KONSOL_VER + '</span></div>' +
+    '<div class="foot"><span>Data straight from the router, no external server.</span><span>Saving WiFi makes the radio reconnect briefly.</span><span>Konsol v' + KONSOL_VER + '</span></div>' +
     '</div></main></div>';
   bindShell(root);
   bindTab(root);
@@ -3018,7 +3018,7 @@ function bindTab(root) {
   on('wap-run', 'click', function () {
     var el = document.getElementById('wap-cmd');
     var cmd = el ? el.value.trim() : '';
-    if (!/^display\s+\S/i.test(cmd)) { var m = document.getElementById('wap-msg'); if (m) { m.className = 'msg err'; m.textContent = 'Hanya perintah display …'; } return; }
+    if (!/^display\s+\S/i.test(cmd)) { var m = document.getElementById('wap-msg'); if (m) { m.className = 'msg err'; m.textContent = 'Only display commands …'; } return; }
     onWapRun(cmd.replace(/\s+/g, ' '));
   });
   on('wap-copy', 'click', function () {
@@ -3185,7 +3185,7 @@ function paginate(tabKey, html) {
   var idx = 0;
   subs.forEach(function (s, i) { if (s[0] === (S.sub[tabKey] || subs[0][0])) idx = i; });
   S.sub[tabKey] = subs[idx][0];
-  var nav = '<div class="toolbar subnav" role="group" aria-label="Sub halaman">' + subs.map(function (s, i) {
+  var nav = '<div class="toolbar subnav" role="group" aria-label="Sub-page">' + subs.map(function (s, i) {
     return '<button class="chip" data-subm="' + tabKey + ':' + s[0] + '" aria-pressed="' + (i === idx) + '">' + esc(s[1]) + '</button>';
   }).join('') + '</div>';
   var wrap = document.createElement('div');
@@ -3245,7 +3245,7 @@ function switchTab(name) {
 async function loadTab(name) {
   var live = function () { return document.getElementById('tab-body'); };
   var body = live();
-  if (body) body.innerHTML = '<div class="panel"><div class="state"><p class="t">Memuat…</p><p>Menghubungi ' + esc(ROUTER_HOST) + '</p></div></div>';
+  if (body) body.innerHTML = '<div class="panel"><div class="state"><p class="t">Loading…</p><p>Menghubungi ' + esc(ROUTER_HOST) + '</p></div></div>';
   try {
     if (name === 'ringkasan') { await loadDevices(); await loadWan(); await loadStaQuiet(); loadPubIp(); }
     else if (name === 'wifi') { await loadRadios(); await loadWlanInfoOnly(); await loadStaQuiet(); }
@@ -3264,7 +3264,7 @@ async function loadTab(name) {
     if (e && e.expired) return boot(true);
     if (S.tab !== name) return;
     var b = live();
-    if (b) b.innerHTML = '<div class="panel"><div class="state"><p class="t">Gagal memuat</p><p>Router tidak menjawab.</p><button class="btn primary" id="tab-retry">Coba lagi</button></div></div>';
+    if (b) b.innerHTML = '<div class="panel"><div class="state"><p class="t">Load failed</p><p>The router did not respond.</p><button class="btn primary" id="tab-retry">Try again</button></div></div>';
     var r = document.getElementById('tab-retry');
     if (r) r.addEventListener('click', function () { loadTab(name); });
   }
@@ -3298,18 +3298,18 @@ async function onPbc(i, btn) {
   if (!confirm('Start WPS PBC di ' + r.ssid + '? Jendela pairing ±2 menit.')) return;
   btn.disabled = true;
   var msg = document.getElementById('msg' + i);
-  msg.className = 'msg'; msg.textContent = 'Mengirim…';
+  msg.className = 'msg'; msg.textContent = 'Sending…';
   try {
     var err = await startPbc(r);
     msg = document.getElementById('msg' + i) || msg;
-    if (err === '0x0') msg.className = 'msg ok', msg.textContent = 'PBC aktif ±2 menit. Pairing dari perangkat sekarang.';
-    else if (err === '0x1') msg.className = 'msg err', msg.textContent = 'Ditolak router (hak akses atau WPS mati).';
-    else if (err) msg.className = 'msg err', msg.textContent = 'Gagal (' + err + ').';
-    else msg.className = 'msg err', msg.textContent = 'Respons tak dikenal. Coba pairing 2 menit; kalau gagal, WPS mati di radio ini.';
+    if (err === '0x0') msg.className = 'msg ok', msg.textContent = 'PBC active for about 2 minutes. Pair from the device now.';
+    else if (err === '0x1') msg.className = 'msg err', msg.textContent = 'Rejected by the router (permissions or WPS off).';
+    else if (err) msg.className = 'msg err', msg.textContent = 'Failed (' + err + ').';
+    else msg.className = 'msg err', msg.textContent = 'Unknown response. Try pairing for 2 minutes; if it fails, WPS is off on this radio.';
   } catch (e) {
     if (e && e.expired) return boot(true);
     msg = document.getElementById('msg' + i) || msg;
-    msg.className = 'msg err'; msg.textContent = 'Jaringan ke router gagal.';
+    msg.className = 'msg err'; msg.textContent = 'Connection to the router failed.';
   }
   var lb = document.querySelector('#hgkonsol [data-pbc="' + i + '"]');
   if (lb) lb.disabled = false;
@@ -3326,49 +3326,49 @@ async function onSaveWifi(i, btn) {
     if (liveBtn) liveBtn.disabled = false;
     saving = false;
   }
-  if (r.partial) return fail('Data radio tak lengkap. Ubah lewat UI asli.');
+  if (r.partial) return fail('Radio data incomplete. Change via the stock UI.');
   var vals = {
     ssid: String(field(i, 'ssid')),
     password: String(field(i, 'password')),
     advertised: !!field(i, 'advertised'),
     enabled: !!field(i, 'enabled')
   };
-  if (!vals.ssid.trim()) return fail('SSID tidak boleh kosong.');
+  if (!vals.ssid.trim()) return fail('SSID cannot be empty.');
   if (new TextEncoder().encode(vals.ssid).length > 32) return fail('SSID maks 32 byte.');
   if (r.masked && !vals.password) vals.password = null;
   if (r.masked && /^\*+$/.test(vals.password || '')) vals.password = null;
-  if (vals.password != null && vals.password !== '' && vals.password.length < 8) return fail('Sandi minimal 8 karakter.');
-  if (vals.password != null && vals.password.length > 63) return fail('Sandi maks 63 karakter.');
+  if (vals.password != null && vals.password !== '' && vals.password.length < 8) return fail('Password at least 8 chars.');
+  if (vals.password != null && vals.password.length > 63) return fail('Password max 63 chars.');
   if (vals.password === '' && !r.masked && r.password) {
-    if (!confirm('Sandi dikosongkan. Router bisa menolak atau membuka WiFi. Lanjut?')) {
+    if (!confirm('Password left blank. The router may reject it or open the WiFi. Continue?')) {
       var lb = document.querySelector('#hgkonsol [data-save="' + i + '"]');
       if (lb) lb.disabled = false;
       saving = false;
       return;
     }
   }
-  if (vals.password != null && vals.password !== '' && !/11i|WPA/i.test(r.beaconType || '')) return fail('Radio ini terdeteksi open. Kosongkan sandi atau cek UI asli.');
+  if (vals.password != null && vals.password !== '' && !/11i|WPA/i.test(r.beaconType || '')) return fail('This radio is detected as open. Clear the password or check the stock UI.');
   btn.disabled = true;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await saveWifi(r, vals, true);
     if (!res.ok && withCoverFailed(res)) res = await saveWifi(r, vals, false);
     msg = document.getElementById('msg' + i) || msg;
     if (res.ok) {
-      msg.className = 'msg ok'; msg.textContent = 'Tersimpan. Radio reconnect sebentar.';
+      msg.className = 'msg ok'; msg.textContent = 'Saved. The radio reconnects briefly.';
       r.ssid = vals.ssid; r.advertised = vals.advertised; r.enabled = vals.enabled;
       if (vals.password != null) { r.password = vals.password; r.masked = false; }
     } else if (res.code === '0x1') {
-      msg.className = 'msg err'; msg.textContent = 'Ditolak router (hak akses). Coba akun lain atau UI asli.';
+      msg.className = 'msg err'; msg.textContent = 'Rejected by the router (permissions). Try another account or the stock UI.';
     } else if (res.code === 'unknown') {
-      msg.className = 'msg err'; msg.textContent = 'Respons tak dikenal. Muat ulang dan cek apakah tersimpan.';
+      msg.className = 'msg err'; msg.textContent = 'Unknown response. Reload and check whether it was saved.';
     } else {
-      msg.className = 'msg err'; msg.textContent = 'Gagal (' + res.code + '). Coba lagi atau lewat UI asli.';
+      msg.className = 'msg err'; msg.textContent = 'Failed (' + res.code + '). Try again or via the stock UI.';
     }
   } catch (e) {
     if (e && e.expired) { saving = false; return boot(true); }
     msg = document.getElementById('msg' + i) || msg;
-    msg.className = 'msg err'; msg.textContent = 'Jaringan ke router gagal. Cek koneksi lalu coba lagi.';
+    msg.className = 'msg err'; msg.textContent = 'Connection to the router failed. Check it and try again.';
   }
   var liveBtn = document.querySelector('#hgkonsol [data-save="' + i + '"]');
   if (liveBtn) liveBtn.disabled = false;
@@ -3387,11 +3387,11 @@ async function verifyRead(page, hasMarker, parse) {
 async function onDelMac(domain, btn) {
   if (S.mac.whitelist) {
     var m0 = document.getElementById('mac-msg');
-    if (m0) { m0.className = 'msg err'; m0.textContent = 'Mode whitelist: hapus lewat UI asli agar tak salah blokir.'; }
+    if (m0) { m0.className = 'msg err'; m0.textContent = 'Whitelist mode: delete via the stock UI to avoid wrong blocks.'; }
     return;
   }
   var entry = S.mac.list.filter(function (e) { return e.domain === domain; })[0] || {};
-  if (!confirm('Hapus ' + (entry.mac || domain) + ' dari filter MAC (buka blokir)?')) return;
+  if (!confirm('Hapus ' + (entry.mac || domain) + ' from the MAC filter (unblock)?')) return;
   btn.disabled = true;
   try {
     var res = await delMacFilter(domain);
@@ -3404,13 +3404,13 @@ async function onDelMac(domain, btn) {
     var m2 = document.getElementById('mac-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada. Muat ulang.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there. Reload.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('mac-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onAddDhcp() {
@@ -3421,9 +3421,9 @@ async function onAddDhcp() {
   var ipErr = checkLanIp(ip);
   if (ipErr) { msg.className = 'msg err'; msg.textContent = ipErr; return; }
   if (S.dhcpStatic.some(function (e) { return e.mac === mac || e.ip === ip; })) {
-    msg.className = 'msg err'; msg.textContent = 'MAC atau IP sudah terdaftar.'; return;
+    msg.className = 'msg err'; msg.textContent = 'MAC or IP already listed.'; return;
   }
-  msg.className = 'msg'; msg.textContent = 'Menambah…';
+  msg.className = 'msg'; msg.textContent = 'Adding…';
   try {
     var res = await addDhcpStatic(mac, ip);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -3437,16 +3437,16 @@ async function onAddDhcp() {
     var m2 = document.getElementById('dhcp-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat. Muat ulang.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet. Reload.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('dhcp-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDelDhcp(domain, btn) {
-  if (!confirm('Hapus reservasi DHCP ini?')) return;
+  if (!confirm('Delete this DHCP reservation?')) return;
   btn.disabled = true;
   try {
     var res = await delDhcpStatic(domain);
@@ -3459,13 +3459,13 @@ async function onDelDhcp(domain, btn) {
     var m2 = document.getElementById('dhcp-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('dhcp-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onSetDmz(enable) {
@@ -3480,10 +3480,10 @@ async function onSetDmz(enable) {
   var existing = S.dmz.length ? S.dmz[0].domain : '';
   var w = inet();
   var xNode = existing || (w && w.domain ? w.domain.replace(/\.WAN(IP|PPP)Connection\.\d+$/, '') + '.X_HW_DMZ' : '');
-  if (!xNode) { msg.className = 'msg err'; msg.textContent = 'Domain DMZ tak terbaca. Muat ulang ringkasan.'; return; }
+  if (!xNode) { msg.className = 'msg err'; msg.textContent = 'DMZ domain unreadable. Reload the overview.'; return; }
   if (enable && !confirm('Aktifkan DMZ ke ' + ip + '? Semua port terbuka ke host itu.')) return;
   if (!enable && !confirm('Matikan DMZ?')) return;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setDmz(xNode, ip, !!existing, enable);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -3496,12 +3496,12 @@ async function onSetDmz(enable) {
     var m2 = document.getElementById('dmz-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? (enable ? 'DMZ aktif dan terverifikasi.' : 'DMZ mati dan terverifikasi.') : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? (enable ? 'DMZ on and verified.' : 'DMZ off and verified.') : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('dmz-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 function ntpFieldHtml(n, cur) {
@@ -3548,8 +3548,8 @@ async function onArpRun() {
   var interval = (document.getElementById('arp-interval').value || '').trim();
   var repeat = (document.getElementById('arp-repeat').value || '').trim();
   var wan = document.getElementById('arp-wan').value;
-  if (!/^\d+$/.test(interval) || !/^\d+$/.test(repeat)) { msg.className = 'msg err'; msg.textContent = 'Interval dan ulangi harus angka.'; return; }
-  if (!wan) { msg.className = 'msg err'; msg.textContent = 'Pilih WAN.'; return; }
+  if (!/^\d+$/.test(interval) || !/^\d+$/.test(repeat)) { msg.className = 'msg err'; msg.textContent = 'Interval and repeat must be numbers.'; return; }
+  if (!wan) { msg.className = 'msg err'; msg.textContent = 'Select a WAN.'; return; }
   msg.className = 'msg'; msg.textContent = 'Menjalankan…';
   try {
     var res = await runArpPing({ enable: document.getElementById('arp-enable').checked, wan: wan, interval: interval, repeat: repeat });
@@ -3560,11 +3560,11 @@ async function onArpRun() {
     S.arp = check;
     render();
     var m2 = document.getElementById('arp-msg');
-    if (m2) { m2.className = seen ? 'msg ok' : 'msg err'; m2.textContent = seen ? 'Berjalan dan terverifikasi.' : 'Terkirim tapi belum terlihat. Muat ulang.'; }
+    if (m2) { m2.className = seen ? 'msg ok' : 'msg err'; m2.textContent = seen ? 'Running and verified.' : 'Sent but not visible yet. Reload.'; }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('arp-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onSntpSave() {
@@ -3575,9 +3575,9 @@ async function onSntpSave() {
     ntp1: ntpVal(1), ntp2: ntpVal(2), ntp3: val('sntp-ntp3'), ntp4: val('sntp-ntp4'), wan: val('sntp-wan')
   };
   if (![v.ntp1, v.ntp2, v.ntp3, v.ntp4].every(validHost)) { msg.className = 'msg err'; msg.textContent = 'Format server NTP salah.'; return; }
-  if (!v.wan) { msg.className = 'msg err'; msg.textContent = 'WAN SNTP wajib diisi.'; return; }
-  if (!confirm('Simpan SNTP? Jam salah merusak timestamp log dan DHCP.')) return;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  if (!v.wan) { msg.className = 'msg err'; msg.textContent = 'WAN SNTP is required.'; return; }
+  if (!confirm('Save SNTP? A wrong clock corrupts log timestamps and DHCP.')) return;
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setSntp(v, false);
     if (!res.ok && (res.code === 'unknown' || String(res.code).indexOf('http-') === 0)) res = await setSntp(v, true);
@@ -3590,32 +3590,32 @@ async function onSntpSave() {
     var m2 = document.getElementById('sntp-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat. Muat ulang.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet. Reload.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('sntp-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onVoipRestart() {
-  if (!confirm('Restart fungsi VoIP? Panggilan aktif akan terputus.')) return;
+  if (!confirm('Restart the VoIP function? Active calls will drop.')) return;
   var msg = document.getElementById('voip-msg');
-  msg.className = 'msg'; msg.textContent = 'Mengirim perintah…';
+  msg.className = 'msg'; msg.textContent = 'Sending command…';
   try {
     var res = await restartVoip();
     msg = document.getElementById('voip-msg') || msg;
     if (res.ok) {
-      msg.className = 'msg ok'; msg.textContent = 'Perintah terkirim. Tunggu ±1 menit lalu muat ulang.';
+      msg.className = 'msg ok'; msg.textContent = 'Command sent. Wait about a minute, then reload.';
     } else if (res.code === '0x1') {
-      msg.className = 'msg err'; msg.textContent = 'Ditolak router (hak akses atau mode carrier).';
+      msg.className = 'msg err'; msg.textContent = 'Rejected by the router (permissions or carrier mode).';
     } else {
-      msg.className = 'msg err'; msg.textContent = 'Gagal (' + res.code + ').';
+      msg.className = 'msg err'; msg.textContent = 'Failed (' + res.code + ').';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     msg = document.getElementById('voip-msg') || msg;
-    msg.className = 'msg err'; msg.textContent = 'Jaringan ke router gagal.';
+    msg.className = 'msg err'; msg.textContent = 'Connection to the router failed.';
   }
 }
 function copyText(t, msgEl, okMsg) {
@@ -3623,7 +3623,7 @@ function copyText(t, msgEl, okMsg) {
     if (!msgEl) return;
     var live = document.getElementById(msgEl.id) || msgEl;
     live.className = ok ? 'msg ok' : 'msg err';
-    live.textContent = ok ? (okMsg || 'Tersalin.') : 'Gagal salin. Blok manual.';
+    live.textContent = ok ? (okMsg || 'Tersalin.') : 'Copy failed. Select manually.';
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(fallbackCopy(t)); });
@@ -3640,7 +3640,7 @@ function fallbackCopy(t) {
   } catch (e) { return false; }
 }
 function onNhCopy() {
-  copyText(NH_REPORT, document.getElementById('nh-msg'), 'Template tersalin. Isi lalu kirim ke CS.');
+  copyText(NH_REPORT, document.getElementById('nh-msg'), 'Template copied. Fill it in and send to support.');
 }
 async function fetchDebugLogText() {
   var token = '';
@@ -3669,13 +3669,13 @@ async function downloadDebugLog() {
 }
 async function onDebugLog() {
   var msg = document.getElementById('debug-msg');
-  msg.className = 'msg'; msg.textContent = 'Mengunduh…';
+  msg.className = 'msg'; msg.textContent = 'Downloading…';
   try {
     await downloadDebugLog();
     msg.className = 'msg ok'; msg.textContent = 'Berkas debuglog.txt terunduh.';
   } catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal mengunduh. Coba lagi.';
+    msg.className = 'msg err'; msg.textContent = 'Download failed. Try again.';
   }
 }
 var AVAIL_KEY = 'hgkonsol-avail';
@@ -3696,7 +3696,7 @@ function availTick(force) {
     var entry = { t: nowMs, wan: w ? w.status : '?', ip: (w && w.addresses[0]) || '', rx: (S.optic && S.optic.rx !== '' ? S.optic.rx : ''), tx: (S.optic && S.optic.tx !== '' ? S.optic.tx : ''), temp: (S.optic && S.optic.temp !== '' ? S.optic.temp : ''), cpu: (S.sys && S.sys.cpu != null) ? S.sys.cpu : null, mem: (S.sys && S.sys.mem != null) ? S.sys.mem : null, up: (S.sys && S.sys.uptime != null) ? S.sys.uptime : null };
     if (last && last.up != null && entry.up != null && entry.up < last.up - 120) entry.reboot = 1;
     if (last && last.ip && entry.ip && last.ip !== entry.ip) entry.ipchg = 1;
-    if (notifOn() && last && entry.rx !== '' && last.rx !== '') { var rr = parseFloat(entry.rx); if (!isNaN(rr) && rr < -28 && parseFloat(last.rx) >= -28) fireNotif('Sinyal optik lemah', 'RX ' + entry.rx + ' dBm, di bawah -28.'); }
+    if (notifOn() && last && entry.rx !== '' && last.rx !== '') { var rr = parseFloat(entry.rx); if (!isNaN(rr) && rr < -28 && parseFloat(last.rx) >= -28) fireNotif('Weak optical signal', 'RX ' + entry.rx + ' dBm, di bawah -28.'); }
     log.unshift(entry);
     S.avail = log.slice(0, 50);
     localStorage.setItem(AVAIL_KEY, JSON.stringify(S.avail));
@@ -3711,22 +3711,22 @@ function availSectionHtml() {
   }
   var rows = S.avail.slice(0, 10).map(function (e) {
     var note = (e.reboot ? 'Restart' : '') + (e.reboot && e.ipchg ? ', ' : '') + (e.ipchg ? 'IP berubah' : '');
-    return '<tr><td data-h="Waktu" class="mono">' + fmtT(e.t) + '</td>' +
+    return '<tr><td data-h="Time" class="mono">' + fmtT(e.t) + '</td>' +
       '<td data-h="WAN"><span class="pill ' + (e.wan === 'Connected' ? 'on' : (e.wan === 'Disconnected' ? 'bad' : '')) + '">' + esc(e.wan) + '</span></td>' +
       '<td data-h="IP" class="mono">' + esc(e.ip || '-') + '</td>' +
       '<td data-h="RX" class="mono">' + esc(e.rx === '' ? '-' : e.rx) + '</td>' +
-      '<td data-h="Catatan">' + esc(note || '-') + '</td></tr>';
+      '<td data-h="Note">' + esc(note || '-') + '</td></tr>';
   }).join('');
   var reboots = S.avail.filter(function (e) { return e.reboot; }).length;
   return '<h2 class="sec"><span class="n">02</span> Ketersediaan (' + S.avail.length + ' catatan' + (reboots ? ', ' + reboots + ' restart' : '') + ')</h2>' +
-    '<div class="panel"><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Waktu</th><th>WAN</th><th>IP</th><th>RX</th><th>Catatan</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<p class="dim" style="font-size:12px">Tercatat saat konsol dibuka (maks tiap 5 menit). Sepi = browser tutup, bukan putus.</p></div>';
+    '<div class="panel"><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Time</th><th>WAN</th><th>IP</th><th>RX</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="dim" style="font-size:12px">Recorded when the console opens (at most every 5 minutes). Quiet = browser closed, not an outage.</p></div>';
 }
 function sparkline(vals, opt) {
   opt = opt || {};
   var w = opt.w || 160, h = opt.h || 36, pad = 3;
   var nums = vals.filter(function (v) { return typeof v === 'number' && !isNaN(v); });
-  if (nums.length < 2) return '<span class="dim" style="font-size:12px">data belum cukup</span>';
+  if (nums.length < 2) return '<span class="dim" style="font-size:12px">not enough data</span>';
   var min = Math.min.apply(null, nums), max = Math.max.apply(null, nums), range = (max - min) || 1, n = vals.length, pts = [];
   for (var i = 0; i < n; i++) {
     var v = vals[i];
@@ -3746,7 +3746,7 @@ function securityScore(findings) {
     else if (findings[i].sev === 'mid') s -= 10;
   }
   if (s < 0) s = 0;
-  return { score: s, grade: s >= 85 ? 'Aman' : s >= 60 ? 'Perlu perhatian' : 'Rawan', cls: s >= 85 ? 'on' : s >= 60 ? 'warn' : 'bad' };
+  return { score: s, grade: s >= 85 ? 'Secure' : s >= 60 ? 'Perlu perhatian' : 'Rawan', cls: s >= 85 ? 'on' : s >= 60 ? 'warn' : 'bad' };
 }
 function logTimeline(text) {
   var out = [], lines = String(text || '').split('\n'), lastO = '';
@@ -3767,18 +3767,18 @@ function logTimeline(text) {
 }
 function diagReportText() {
   var w = inet() || S.wan[0], o = S.optic, L = [];
-  L.push('LAPORAN DIAGNOSTIK HG8245H5');
+  L.push('HG8245H5 DIAGNOSTIC REPORT');
   L.push('Dibuat: ' + new Date().toLocaleString() + ' | Konsol v' + KONSOL_VER);
   L.push('');
   L.push('INTERNET');
-  L.push('  Status WAN : ' + (w ? w.status : '-') + (w && w.addresses[0] ? ' (' + w.addresses[0] + ')' : ''));
-  if (S.pubip) L.push('  IP publik  : ' + S.pubip.ip + (S.pubip.org ? ' ' + S.pubip.org : ''));
+  L.push('  WAN status : ' + (w ? w.status : '-') + (w && w.addresses[0] ? ' (' + w.addresses[0] + ')' : ''));
+  if (S.pubip) L.push('  Public IP  : ' + S.pubip.ip + (S.pubip.org ? ' ' + S.pubip.org : ''));
   L.push('  Uptime     : ' + (S.sys ? fmtUptime(S.sys.uptime) : '-'));
   if (S.wanStats) L.push('  Trafik     : turun ' + fmtBytes(S.wanStats.down) + ', naik ' + fmtBytes(S.wanStats.up));
   L.push('');
-  L.push('OPTIK (fiber)');
+  L.push('OPTICS (fiber)');
   L.push('  RX / TX    : ' + (o ? (o.rx || '-') + ' / ' + (o.tx || '-') + ' dBm' : '-'));
-  L.push('  Suhu / Bias: ' + (o ? (o.temp || '-') + ' C / ' + (o.bias || '-') + ' mA' : '-'));
+  L.push('  Temp / Bias: ' + (o ? (o.temp || '-') + ' C / ' + (o.bias || '-') + ' mA' : '-'));
   L.push('  Status     : ' + (o ? (o.status || '-') + (o.los !== '' ? ' (LOS ' + o.los + ')' : '') : '-'));
   L.push('');
   L.push('PERANGKAT  : ' + S.devices.filter(function (d) { return d.online; }).length + ' online dari ' + S.devices.length);
@@ -3786,7 +3786,7 @@ function diagReportText() {
   var reb = (S.avail || []).filter(function (e) { return e.reboot; }).length;
   L.push('RIWAYAT    : ' + (S.avail || []).length + ' catatan konsol, ' + reb + ' restart terdeteksi');
   L.push('');
-  L.push('Perangkat: HG8245H5 firmware ' + (S.sys && S.sys.fw ? S.sys.fw : 'V5R019C00S105') + ', SN ' + (S.sys && S.sys.serial ? S.sys.serial : '-'));
+  L.push('Device: HG8245H5 firmware ' + (S.sys && S.sys.fw ? S.sys.fw : 'V5R019C00S105') + ', SN ' + (S.sys && S.sys.serial ? S.sys.serial : '-'));
   return L.join('\n');
 }
 function opticTrendHtml() {
@@ -3797,7 +3797,7 @@ function opticTrendHtml() {
   var warn = '';
   if (cur != null && !isNaN(cur)) {
     if (cur < -28) warn = '<div class="warnbox" style="border-color:var(--badline);color:var(--bad)">RX ' + cur + ' dBm terlalu lemah. Hubungi ISP, kemungkinan fiber atau splitter bermasalah.</div>';
-    else if (cur < -25) warn = '<div class="warnbox">RX ' + cur + ' dBm mulai lemah. Pantau dan cek konektor fiber di ONT.</div>';
+    else if (cur < -25) warn = '<div class="warnbox">RX ' + cur + ' dBm is getting weak. Monitor it and check the fiber connector on the ONT.</div>';
   }
   var spark = has.length >= 2 ? '<div style="margin:8px 0">' + sparkline(rxv, { color: 'var(--acc)' }) +
     '<span class="dim" style="font-size:12px">RX ' + Math.min.apply(null, has) + ' sampai ' + Math.max.apply(null, has) + ' dBm, ' + has.length + ' titik</span></div>' : '';
@@ -3810,8 +3810,8 @@ function cpuMemHtml() {
   var hc = cpu.filter(function (v) { return v != null; }), hm = mem.filter(function (v) { return v != null; });
   if (hc.length < 2 && hm.length < 2) return '';
   var out = '<div class="formline" style="gap:22px;margin-top:4px">';
-  if (hc.length >= 2) out += '<div><div class="dim" style="font-size:12px;margin-bottom:2px">CPU terakhir</div>' + sparkline(cpu, { color: 'var(--acc)', w: 150 }) + '</div>';
-  if (hm.length >= 2) out += '<div><div class="dim" style="font-size:12px;margin-bottom:2px">Memori terakhir</div>' + sparkline(mem, { color: 'var(--warn)', w: 150 }) + '</div>';
+  if (hc.length >= 2) out += '<div><div class="dim" style="font-size:12px;margin-bottom:2px">CPU recent</div>' + sparkline(cpu, { color: 'var(--acc)', w: 150 }) + '</div>';
+  if (hm.length >= 2) out += '<div><div class="dim" style="font-size:12px;margin-bottom:2px">Memory recent</div>' + sparkline(mem, { color: 'var(--warn)', w: 150 }) + '</div>';
   return out + '</div>';
 }
 function snapshotObj() {
@@ -3840,9 +3840,9 @@ function onSnapDl() {
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    if (msg) { msg.className = 'msg ok'; msg.textContent = 'Snapshot terunduh (tanpa sandi).'; }
+    if (msg) { msg.className = 'msg ok'; msg.textContent = 'Snapshot downloaded (no passwords).'; }
   } catch (e) {
-    if (msg) { msg.className = 'msg err'; msg.textContent = 'Gagal membuat snapshot.'; }
+    if (msg) { msg.className = 'msg err'; msg.textContent = 'Failed to create snapshot.'; }
   }
 }
 function onSnapCopy() {
@@ -3852,7 +3852,7 @@ function onDiagReport() {
   var msg = document.getElementById('snap-msg');
   var txt = diagReportText();
   try { dlTextFile('hg8245h5-laporan.txt', txt, 'text/plain'); } catch (e) {}
-  copyText(txt, msg, 'Laporan tersalin dan terunduh. Kirim ke ISP.');
+  copyText(txt, msg, 'Report copied and downloaded. Send it to your ISP.');
 }
 var HIST_KEY = 'hgkonsol-speedhist';
 function histLoad() {
@@ -3870,19 +3870,19 @@ function histSave(r) {
 function histHtml() {
   if (!S.speedHist.length) return '';
   var rows = S.speedHist.slice(0, 10).map(function (h) {
-    return '<tr><td data-h="Waktu" class="mono">' + esc(h.at) + '</td><td data-h="Unduh" class="mono">' + (h.down == null ? '-' : h.down) + '</td><td data-h="Unggah" class="mono">' + (h.up == null ? '-' : h.up) + '</td><td data-h="Ping" class="mono">' + (h.net == null ? '-' : h.net) + '</td></tr>';
+    return '<tr><td data-h="Time" class="mono">' + esc(h.at) + '</td><td data-h="Download" class="mono">' + (h.down == null ? '-' : h.down) + '</td><td data-h="Upload" class="mono">' + (h.up == null ? '-' : h.up) + '</td><td data-h="Ping" class="mono">' + (h.net == null ? '-' : h.net) + '</td></tr>';
   }).join('');
   var ds = S.speedHist.filter(function (h) { return h.down != null; }).map(function (h) { return h.down; });
   var avg = ds.length ? (ds.reduce(function (a, b) { return a + b; }, 0) / ds.length).toFixed(1) : '-';
   return '<h3 style="font-size:14px;margin:14px 0 6px">Riwayat (' + S.speedHist.length + ', rata unduh ' + avg + ' Mbps)</h3>' +
-    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Waktu</th><th>Unduh</th><th>Unggah</th><th>Ping</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Time</th><th>Download</th><th>Upload</th><th>Ping</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 async function onLogAnalyze() {
   var msg = document.getElementById('debug-msg');
   var box = document.getElementById('log-analysis');
   try {
     if (!S.dbglog) {
-      if (msg) { msg.className = 'msg'; msg.textContent = 'Memuat…'; }
+      if (msg) { msg.className = 'msg'; msg.textContent = 'Loading…'; }
       S.dbglog = await fetchDebugLogText();
       var pre = document.getElementById('dbg-pre');
       if (pre) pre.style.display = '';
@@ -3892,7 +3892,7 @@ async function onLogAnalyze() {
     if (msg) { msg.className = 'msg ok'; msg.textContent = 'Analisis selesai.'; }
   } catch (e) {
     if (e && e.expired) return boot(true);
-    if (msg) { msg.className = 'msg err'; msg.textContent = 'Gagal memuat. Coba lagi.'; }
+    if (msg) { msg.className = 'msg err'; msg.textContent = 'Load failed. Try again.'; }
   }
 }
 function logAnalyzeHtml(text) {
@@ -3921,12 +3921,12 @@ function logAnalyzeHtml(text) {
   return '<div class="panel" style="margin-top:14px"><h3 style="margin:0 0 2px;font-size:16px">Hasil analisis</h3>' + kvHtml([
     ['ETH Down', downs.length + 'x' + (portStr ? ' (' + portStr + ')' : '') + (downs.length ? ', terakhir ' + downs[downs.length - 1] : '')],
     ['ETH Up', ups + 'x'],
-    ['PLOAM terakhir', ploams.length ? ploams[ploams.length - 1] : '-'],
+    ['PLOAM last', ploams.length ? ploams[ploams.length - 1] : '-'],
     ['DHCP renew', acks.length + 'x' + (lastAck ? ' · ' + lastAck : '')],
     ['Indikasi error remote', reis + 'x'],
-    ['Baris error', errs.length + 'x']
+    ['Error lines', errs.length + 'x']
   ]) +
-  (downs.length > 3 ? '<div class="warnbox">Port ETH turun-naik ' + downs.length + 'x. Cek kabel/NIC bila mengganggu.</div>' : '') +
+  (downs.length > 3 ? '<div class="warnbox">Port ETH turun-naik ' + downs.length + 'x. Check the cable/NIC if it is a problem.</div>' : '') +
   (errs.length ? '<p class="dim" style="font-size:13px">Contoh error: <span class="mono">' + esc(errs[errs.length - 1].slice(0, 140)) + '</span></p>' : '') + '</div>' + (function () {
     var tl = logTimeline(text);
     if (!tl.length) return '';
@@ -3939,7 +3939,7 @@ function logAnalyzeHtml(text) {
 async function onDebugView() {
   var msg = document.getElementById('debug-msg');
   if (S.dbglog) { dbgRender(); return; }
-  msg.className = 'msg'; msg.textContent = 'Memuat…';
+  msg.className = 'msg'; msg.textContent = 'Loading…';
   try {
     S.dbglog = await fetchDebugLogText();
     var pre = document.getElementById('dbg-pre');
@@ -3947,7 +3947,7 @@ async function onDebugView() {
     dbgRender();
   } catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal memuat. Coba lagi.';
+    msg.className = 'msg err'; msg.textContent = 'Load failed. Try again.';
   }
 }
 function dbgRender() {
@@ -3958,7 +3958,7 @@ function dbgRender() {
   var shown = q ? lines.filter(function (l) { return l.toLowerCase().indexOf(q) >= 0; }) : lines.slice(-300);
   var total = shown.length;
   if (shown.length > 500) shown = shown.slice(-500);
-  pre.textContent = shown.join('\n') || '(kosong)';
+  pre.textContent = shown.join('\n') || '(empty)';
   var msg = document.getElementById('debug-msg');
   if (msg) { msg.className = 'msg ok'; msg.textContent = total + ' baris tampil dari ' + lines.length + '.'; }
 }
@@ -3991,7 +3991,7 @@ var LAB_PATHS = [
 ];
 function labClassify(text) {
   var t = text || '';
-  if (t.length < 200) return { st: 'empty', label: 'kosong', info: '' };
+  if (t.length < 200) return { st: 'empty', label: 'empty', info: '' };
   var ctors = {}, re = /new ([A-Za-z0-9_]+)\(/g, m;
   while ((m = re.exec(t))) ctors[m[1]] = 1;
   var names = Object.keys(ctors);
@@ -4000,9 +4000,9 @@ function labClassify(text) {
     if (t.toLowerCase().indexOf(k) >= 0) kws.push(k);
   });
   if (names.length) return { st: 'data', label: 'data', info: names.slice(0, 5).join(', ') + (names.length > 5 ? ' +' + (names.length - 5) : '') };
-  if (/var [A-Za-z0-9_]+ *=/.test(t)) return { st: 'vars', label: 'variabel', info: kws.slice(0, 4).join(', ') };
-  if (kws.length) return { st: 'page', label: 'halaman', info: kws.slice(0, 4).join(', ') };
-  return { st: 'page', label: 'halaman', info: 'html' };
+  if (/var [A-Za-z0-9_]+ *=/.test(t)) return { st: 'vars', label: 'variables', info: kws.slice(0, 4).join(', ') };
+  if (kws.length) return { st: 'page', label: 'page', info: kws.slice(0, 4).join(', ') };
+  return { st: 'page', label: 'page', info: 'html' };
 }
 function labRowsHtml() {
   if (!S.lab.length) return '';
@@ -4010,10 +4010,10 @@ function labRowsHtml() {
     var cls = (r.st === 'data' || r.st === 'vars') ? 'on' : (r.st === 'empty' ? 'off' : (r.st === 'error' ? 'bad' : 'warn'));
     return '<tr><td data-h="Path" class="mono" style="word-break:break-all">' + esc(r.path) + '</td>' +
       '<td data-h="Status"><span class="pill ' + cls + '">' + esc(r.label) + '</span></td>' +
-      '<td data-h="Byte" class="mono">' + r.bytes + '</td>' +
+      '<td data-h="Bytes" class="mono">' + r.bytes + '</td>' +
       '<td data-h="Info" class="mono">' + esc(r.info || '-') + '</td>' +
-      '<td data-h=""><button class="btn small" data-labprev="' + i + '">Lihat</button> <button class="btn small" data-labdump="' + i + '">Dump</button></td></tr>' +
-      '<tr id="labprev-' + i + '" style="display:none"><td colspan="5"><div class="toolbar"><button class="btn small" data-labcopy2="' + i + '">Salin isi</button></div><pre id="labpre-' + i + '" class="mono" style="white-space:pre-wrap;max-height:240px;overflow:auto">' + esc(r.sample || '') + '</pre></td></tr>';
+      '<td data-h=""><button class="btn small" data-labprev="' + i + '">View</button> <button class="btn small" data-labdump="' + i + '">Dump</button></td></tr>' +
+      '<tr id="labprev-' + i + '" style="display:none"><td colspan="5"><div class="toolbar"><button class="btn small" data-labcopy2="' + i + '">Copy content</button></div><pre id="labpre-' + i + '" class="mono" style="white-space:pre-wrap;max-height:240px;overflow:auto">' + esc(r.sample || '') + '</pre></td></tr>';
   }).join('');
 }
 function labDump(sample) {
@@ -4021,7 +4021,7 @@ function labDump(sample) {
   var names = {}, re = /new ([A-Za-z0-9_]+)\(/g, m;
   while ((m = re.exec(t))) names[m[1]] = 1;
   var keys = Object.keys(names);
-  if (!keys.length) return 'Tidak ada konstruktor new X() dalam sampel.';
+  if (!keys.length) return 'No new X() constructor in the sample.';
   var out = [];
   keys.slice(0, 12).forEach(function (nm) {
     var all = extractCalls(t, nm), calls = all.slice(0, 2);
@@ -4064,7 +4064,7 @@ function bindLabPrev(root) {
   });
   once('[data-labcopy2]', function (b) {
     var pre = document.getElementById('labpre-' + b.getAttribute('data-labcopy2'));
-    if (pre) copyText(pre.textContent, document.getElementById('lab-msg'), 'Isi tersalin.');
+    if (pre) copyText(pre.textContent, document.getElementById('lab-msg'), 'Content copied.');
   });
 }
 async function onLabRun() {
@@ -4085,10 +4085,10 @@ async function onLabRun() {
         S.lab.push({ path: LAB_PATHS[i], st: c.st, label: c.label, bytes: t.length, info: c.info, sample: t.slice(0, 2000), dump: labDump(t) });
       } catch (e) {
         if (e && e.expired) {
-          if (msg) { msg.className = 'msg err'; msg.textContent = 'Sesi habis di tengah pindai. Masuk lagi lalu ulangi.'; }
+          if (msg) { msg.className = 'msg err'; msg.textContent = 'Session expired mid-scan. Sign in again and retry.'; }
           return boot(true);
         }
-        S.lab.push({ path: LAB_PATHS[i], st: 'error', label: 'gagal', bytes: 0, info: '', sample: '' });
+        S.lab.push({ path: LAB_PATHS[i], st: 'error', label: 'failed', bytes: 0, info: '', sample: '' });
       }
       var live = document.getElementById('lab-rows');
       if (live) { live.innerHTML = labRowsHtml(); bindLabPrev(live); }
@@ -4096,7 +4096,7 @@ async function onLabRun() {
     }
     if (msg) {
       var n = S.lab.filter(function (r) { return r.st === 'data' || r.st === 'vars'; }).length;
-      msg.className = 'msg ok'; msg.textContent = 'Selesai. ' + n + ' halaman berdata dari ' + LAB_PATHS.length + '.';
+      msg.className = 'msg ok'; msg.textContent = 'Selesai. ' + n + ' pages with data of ' + LAB_PATHS.length + '.';
     }
   } finally {
     S.labRunning = false;
@@ -4107,7 +4107,7 @@ async function onLabRun() {
 function onLabCopy() {
   var msg = document.getElementById('lab-msg');
   if (!S.lab.length) {
-    if (msg) { msg.className = 'msg err'; msg.textContent = 'Belum ada hasil. Jalankan pindai dulu.'; }
+    if (msg) { msg.className = 'msg err'; msg.textContent = 'No results yet. Run a scan first.'; }
     return;
   }
   copyText(S.lab.map(function (r) { return r.path + ' | ' + r.label + ' | ' + r.bytes + ' | ' + (r.info || '-'); }).join('\n'), msg, S.lab.length + ' baris tersalin. Tempel ke saya.');
@@ -4124,24 +4124,24 @@ async function onStaQuery() {
     var m2 = document.getElementById('sta-msg');
     if (m2) {
       m2.className = list.length ? 'msg ok' : 'msg err';
-      m2.textContent = list.length ? list.length + ' STA ditemukan.' : 'Tidak ada STA atau query ditolak.';
+      m2.textContent = list.length ? list.length + ' STA ditemukan.' : 'No STA, or the query was rejected.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('sta-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Query gagal. Coba lagi.'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Query failed. Try again.'; }
   }
 }
 async function onNapQuery() {
-  if (!confirm('Pindai AP tetangga? Koneksi STA bisa terputus sesaat.')) return;
+  if (!confirm('Scan nearby APs? STA connections may drop briefly.')) return;
   var msg = document.getElementById('nap-msg');
-  msg.className = 'msg'; msg.textContent = 'Memindai…';
+  msg.className = 'msg'; msg.textContent = 'Scanning…';
   try {
     try {
       var radar = await fetchSmart(RADAR_PAGE);
       var mode = jsVar(radar, 'WlanWorkMode');
       if (mode === '1' || mode === '2' || mode === '3') {
-        msg.className = 'msg err'; msg.textContent = 'Radio sibuk (radar/scan). Coba lagi nanti.';
+        msg.className = 'msg err'; msg.textContent = 'Radio busy (radar/scan). Try again later.';
         return;
       }
     } catch (e) { if (e && e.expired) throw e; }
@@ -4153,28 +4153,28 @@ async function onNapQuery() {
     var m2 = document.getElementById('nap-msg');
     if (m2) {
       m2.className = list.length ? 'msg ok' : 'msg err';
-      m2.textContent = list.length ? list.length + ' AP ditemukan.' : 'Tidak ada AP atau query ditolak.';
+      m2.textContent = list.length ? list.length + ' AP ditemukan.' : 'No AP, or the query was rejected.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('nap-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Pindai gagal. Coba lagi.'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Scan failed. Try again.'; }
   }
 }
 async function onStaLog() {
   var msg = document.getElementById('nap-msg');
-  msg.className = 'msg'; msg.textContent = 'Mengunduh…';
+  msg.className = 'msg'; msg.textContent = 'Downloading…';
   try {
     await downloadStaLog();
     msg.className = 'msg ok'; msg.textContent = 'Berkas staevent.log terunduh.';
   } catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal mengunduh. Coba lagi.';
+    msg.className = 'msg err'; msg.textContent = 'Download failed. Try again.';
   }
 }
 async function onTopoQuery() {
   var msg = document.getElementById('topo-msg');
-  msg.className = 'msg'; msg.textContent = 'Memuat…';
+  msg.className = 'msg'; msg.textContent = 'Loading…';
   try {
     var t = await fetchSmart(TOPO_PAGE);
     var list = parseTopo(t);
@@ -4183,12 +4183,12 @@ async function onTopoQuery() {
     var m2 = document.getElementById('topo-msg');
     if (m2) {
       m2.className = list.length ? 'msg ok' : 'msg';
-      m2.textContent = list.length ? list.length + ' node topologi.' : 'Tidak ada topologi (hanya ONT utama).';
+      m2.textContent = list.length ? list.length + ' node topologi.' : 'No topology (main ONT only).';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('topo-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal memuat. Coba lagi.'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Load failed. Try again.'; }
   }
 }
 async function doSetDns(dns1, dns2) {
@@ -4196,7 +4196,7 @@ async function doSetDns(dns1, dns2) {
   if (!validIp(dns1) || (dns2 && !validIp(dns2))) {
     msg.className = 'msg err'; msg.textContent = 'Format DNS salah.'; return;
   }
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setDns(dns1, dns2);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4208,12 +4208,12 @@ async function doSetDns(dns1, dns2) {
     var m2 = document.getElementById('dns-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'DNS aktif. Renew DHCP di perangkat (putus-sambung WiFi).' : 'Router menjawab OK tapi belum terlihat. Muat ulang.';
+      m2.textContent = seen ? 'DNS active. Renew DHCP on the device (toggle WiFi).' : 'Router replied OK but not visible yet. Reload.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('dns-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDnsPreset(i) {
@@ -4228,7 +4228,7 @@ async function onDnsRestore() {
   var msg = document.getElementById('dns-msg');
   var orig = loadJSON(DNS_ORIG_KEY, null);
   if (!orig || !orig[0]) {
-    msg.className = 'msg err'; msg.textContent = 'Belum ada cadangan bawaan. Buka tab ini sekali saat DNS masih asli.';
+    msg.className = 'msg err'; msg.textContent = 'No stock backup yet. Open this tab once while DNS is still original.';
     return;
   }
   await doSetDns(orig[0], orig[1] || '');
@@ -4246,10 +4246,10 @@ async function onDhcpSrvSave() {
     msg.className = 'msg err'; msg.textContent = 'Format IP salah.'; return;
   }
   if (!/^\d+$/.test(v.lease) || +v.lease < 60 || +v.lease > 9999999) {
-    msg.className = 'msg err'; msg.textContent = 'Lease 60 sampai 9999999 detik.'; return;
+    msg.className = 'msg err'; msg.textContent = 'Lease 60 to 9999999 seconds.'; return;
   }
-  if (!confirm('Simpan konfigurasi DHCP? Salah gateway atau range bikin klien kehilangan IP.')) return;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  if (!confirm('Save DHCP config? A wrong gateway or range makes clients lose their IP.')) return;
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setDhcpSrv(v);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4261,12 +4261,12 @@ async function onDhcpSrvSave() {
     var m2 = document.getElementById('dhcpsrv-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('dhcpsrv-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDnsHostAdd() {
@@ -4276,7 +4276,7 @@ async function onDnsHostAdd() {
   if (!validIp(ip)) { msg.className = 'msg err'; msg.textContent = 'Format IP salah.'; return; }
   if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(name)) { msg.className = 'msg err'; msg.textContent = 'Format domain salah.'; return; }
   if (S.dnsHosts.length >= 20) { msg.className = 'msg err'; msg.textContent = 'Penuh (maks 20 entri).'; return; }
-  msg.className = 'msg'; msg.textContent = 'Menambah…';
+  msg.className = 'msg'; msg.textContent = 'Adding…';
   try {
     var res = await addDnsHost(ip, name, DNSHOSTS_PAGE);
     if (!res.ok && res.code === 'unknown') res = await addDnsHost(ip, name, DNSHOSTS_ALT_PAGE);
@@ -4289,16 +4289,16 @@ async function onDnsHostAdd() {
     var m2 = document.getElementById('host-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('host-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDnsHostDel(domain, btn) {
-  if (!confirm('Hapus entri DNS statik ini?')) return;
+  if (!confirm('Delete this static DNS entry?')) return;
   btn.disabled = true;
   try {
     var res = await delDnsHost(domain);
@@ -4311,13 +4311,13 @@ async function onDnsHostDel(domain, btn) {
     var m2 = document.getElementById('host-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('host-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 function wanForwards() {
@@ -4333,17 +4333,17 @@ async function onPortAdd() {
   var desc = val('pm-desc'), client = val('pm-client');
   var proto = document.getElementById('pm-proto').value;
   var inPort = val('pm-inport'), exPort = val('pm-export');
-  if (!desc) { msg.className = 'msg err'; msg.textContent = 'Isi nama aturan.'; return; }
+  if (!desc) { msg.className = 'msg err'; msg.textContent = 'Enter a rule name.'; return; }
   var ipErr = checkLanIp(client);
   if (ipErr) { msg.className = 'msg err'; msg.textContent = ipErr; return; }
   if (!/^\d+$/.test(inPort) || +inPort < 1 || +inPort > 65535 || !/^\d+$/.test(exPort) || +exPort < 1 || +exPort > 65535) {
     msg.className = 'msg err'; msg.textContent = 'Port 1 sampai 65535.'; return;
   }
   var w = wanForwards();
-  if (!w) { msg.className = 'msg err'; msg.textContent = 'Domain WAN tak terbaca. Muat ulang ringkasan.'; return; }
+  if (!w) { msg.className = 'msg err'; msg.textContent = 'WAN domain unreadable. Reload the overview.'; return; }
   var risky = ['21', '22', '23', '53', '80', '443', '5060'].indexOf(exPort) >= 0;
-  if (!confirm((risky ? 'Port ' + exPort + ' adalah port layanan umum. ' : '') + 'Buka port ' + exPort + ' ke ' + client + '?')) return;
-  msg.className = 'msg'; msg.textContent = 'Menambah…';
+  if (!confirm((risky ? 'Port ' + exPort + ' adalah port layanan umum. ' : '') + 'Open port ' + exPort + ' ke ' + client + '?')) return;
+  msg.className = 'msg'; msg.textContent = 'Adding…';
   try {
     var res = await addPortMap(w.domain, { desc: desc, client: client, proto: proto, inPort: inPort, exPort: exPort + ':' + exPort });
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4355,16 +4355,16 @@ async function onPortAdd() {
     var m2 = document.getElementById('pm-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('pm-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onPortDel(domain, btn) {
-  if (!confirm('Hapus aturan port mapping ini?')) return;
+  if (!confirm('Delete this port-mapping rule?')) return;
   btn.disabled = true;
   try {
     var res = await delPortMap(domain);
@@ -4377,23 +4377,23 @@ async function onPortDel(domain, btn) {
     var m2 = document.getElementById('pm-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('pm-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onFirewallSet() {
   var msg = document.getElementById('fw-msg');
   var level = document.getElementById('fw-level').value;
   if (!S.firewallFull || !S.firewallFull.tr181) {
-    msg.className = 'msg err'; msg.textContent = 'Varian firewall tak didukung. Ubah lewat UI asli.'; return;
+    msg.className = 'msg err'; msg.textContent = 'Firewall variant not supported. Change via the stock UI.'; return;
   }
   if (!confirm('Set firewall ke ' + level + '?')) return;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setFirewall(level);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4405,12 +4405,12 @@ async function onFirewallSet() {
     var m2 = document.getElementById('fw-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('fw-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onWlanAdvSave(band, btn) {
@@ -4426,24 +4426,24 @@ async function onWlanAdvSave(band, btn) {
   if (!/^\d+$/.test(vals.channel) || +vals.channel < 0 || +vals.channel > 165) {
     msg.className = 'msg err'; msg.textContent = 'Kanal 0 sampai 165.'; return;
   }
-  if (!vals.regdom) { msg.className = 'msg err'; msg.textContent = 'Negara wajib diisi.'; return; }
+  if (!vals.regdom) { msg.className = 'msg err'; msg.textContent = 'Country is required.'; return; }
   var wantBand = band === '2G' ? '2.4G' : '5G';
   var r = S.radios.filter(function (x) { return x.band === wantBand; })[0];
   if (!r) { msg.className = 'msg err'; msg.textContent = 'Radio ' + band + ' tak ditemukan.'; return; }
   btn.disabled = true;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setWlanAdv(r.domain, band === '2G' ? '1' : '2', vals);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
     await sleep(800);
     render();
     var m2 = document.getElementById('wa-msg-' + band);
-    if (m2) { m2.className = 'msg ok'; m2.textContent = res.ok ? 'Tersimpan. Radio reconnect sebentar.' : 'Terkirim, respons tak dikenal. Muat ulang.'; }
+    if (m2) { m2.className = 'msg ok'; m2.textContent = res.ok ? 'Saved. The radio reconnects briefly.' : 'Sent, unknown response. Reload.'; }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('wa-msg-' + band);
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onParentalAdd() {
@@ -4452,7 +4452,7 @@ async function onParentalAdd() {
   var desc = (document.getElementById('parental-desc').value || '').trim();
   var tpl = document.getElementById('parental-tpl').value;
   if (!validMac(mac)) { msg.className = 'msg err'; msg.textContent = 'Format MAC salah.'; return; }
-  msg.className = 'msg'; msg.textContent = 'Menambah…';
+  msg.className = 'msg'; msg.textContent = 'Adding…';
   try {
     var res = await addParental(mac, desc, tpl);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4464,16 +4464,16 @@ async function onParentalAdd() {
     var m2 = document.getElementById('parental-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('parental-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onParentalDel(domain, btn) {
-  if (!confirm('Hapus aturan parental ini?')) return;
+  if (!confirm('Delete this parental rule?')) return;
   btn.disabled = true;
   try {
     var res = await delParental(domain);
@@ -4486,13 +4486,13 @@ async function onParentalDel(domain, btn) {
     var m2 = document.getElementById('parental-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('parental-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDdnsAdd() {
@@ -4503,11 +4503,11 @@ async function onDdnsAdd() {
     user: val('ddns-user'), pass: document.getElementById('ddns-pass').value || '', host: val('ddns-host')
   };
   if (!vals.domain || !vals.user || !vals.pass || !vals.host) {
-    msg.className = 'msg err'; msg.textContent = 'Domain, user, sandi, host wajib diisi.'; return;
+    msg.className = 'msg err'; msg.textContent = 'Domain, user, password, host are required.'; return;
   }
   var wanDomain = document.getElementById('ddns-wan').value;
-  if (!wanDomain) { msg.className = 'msg err'; msg.textContent = 'Pilih WAN.'; return; }
-  msg.className = 'msg'; msg.textContent = 'Menambah…';
+  if (!wanDomain) { msg.className = 'msg err'; msg.textContent = 'Select a WAN.'; return; }
+  msg.className = 'msg'; msg.textContent = 'Adding…';
   try {
     var res = await addDdns(wanDomain, vals);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4519,16 +4519,16 @@ async function onDdnsAdd() {
     var m2 = document.getElementById('ddns-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? 'Tersimpan dan terverifikasi.' : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? 'Saved and verified.' : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('ddns-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onDdnsDel(domain, btn) {
-  if (!confirm('Hapus entri DDNS ini?')) return;
+  if (!confirm('Delete this DDNS entry?')) return;
   btn.disabled = true;
   try {
     var res = await delDdns(domain);
@@ -4541,13 +4541,13 @@ async function onDdnsDel(domain, btn) {
     var m2 = document.getElementById('ddns-msg');
     if (m2) {
       m2.className = gone ? 'msg ok' : 'msg err';
-      m2.textContent = gone ? 'Terhapus dan terverifikasi.' : 'Router menjawab OK tapi entri masih ada.';
+      m2.textContent = gone ? 'Deleted and verified.' : 'Router replied OK but the entry is still there.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     render();
     var m3 = document.getElementById('ddns-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 function onLoidToggle() {
@@ -4555,7 +4555,7 @@ function onLoidToggle() {
   var msg = document.getElementById('loid-msg');
   if (!S.ontAuth || !S.ontAuth.loid || !b) return;
   if (b.getAttribute('aria-pressed') === 'true') {
-    b.setAttribute('aria-pressed', 'false'); b.textContent = 'Lihat LOID';
+    b.setAttribute('aria-pressed', 'false'); b.textContent = 'Show LOID';
     if (msg) { msg.className = 'msg'; msg.textContent = ''; }
   } else {
     b.setAttribute('aria-pressed', 'true'); b.textContent = 'Sembunyikan';
@@ -4565,7 +4565,7 @@ function onLoidToggle() {
 async function onUpnpToggle() {
   var msg = document.getElementById('upnp-msg');
   var target = !(S.upnp && (S.upnp.main || S.upnp.slv));
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setUpnp(target);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4577,12 +4577,12 @@ async function onUpnpToggle() {
     var m2 = document.getElementById('upnp-msg');
     if (m2) {
       m2.className = seen ? 'msg ok' : 'msg err';
-      m2.textContent = seen ? ('UPnP ' + (target ? 'aktif' : 'mati') + ' dan terverifikasi.') : 'Router menjawab OK tapi belum terlihat.';
+      m2.textContent = seen ? ('UPnP ' + (target ? 'on' : 'off') + ' dan terverifikasi.') : 'Router replied OK but not visible yet.';
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('upnp-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function setAcl(telnetLan, telnetWifi) {
@@ -4604,18 +4604,18 @@ function onAccPwSave() {
   var oldPw = document.getElementById('acc-old').value || '';
   var nw = document.getElementById('acc-new').value || '';
   var nw2 = document.getElementById('acc-new2').value || '';
-  if (!oldPw || !nw) { msg.className = 'msg err'; msg.textContent = 'Isi sandi lama dan sandi baru.'; return; }
-  if (nw !== nw2) { msg.className = 'msg err'; msg.textContent = 'Sandi baru dan ulangi tidak sama.'; return; }
-  if (nw.length < 6) { msg.className = 'msg err'; msg.textContent = 'Sandi baru minimal 6 karakter.'; return; }
-  if (/[\\/+]/.test(nw)) { msg.className = 'msg err'; msg.textContent = 'Hindari karakter \\ / + (ditolak firmware).'; return; }
-  copyText(nw, msg, 'Sandi baru valid dan tersalin. Konsol sengaja tidak mengirim langsung: cara firmware menyandikan sandi dan node akun belum terverifikasi, salah bisa mengunci router. Buka UI asli di bawah lalu tempel sandi di sana.');
+  if (!oldPw || !nw) { msg.className = 'msg err'; msg.textContent = 'Enter the old and new passwords.'; return; }
+  if (nw !== nw2) { msg.className = 'msg err'; msg.textContent = 'New password and confirmation do not match.'; return; }
+  if (nw.length < 6) { msg.className = 'msg err'; msg.textContent = 'New password must be at least 6 characters.'; return; }
+  if (/[\\/+]/.test(nw)) { msg.className = 'msg err'; msg.textContent = 'Avoid the characters \\ / + (rejected by firmware).'; return; }
+  copyText(nw, msg, 'New password valid dan tersalin. Konsol sengaja tidak mengirim langsung: cara firmware menyandikan sandi dan node akun belum terverifikasi, salah bisa mengunci router. Open stock UI di bawah lalu tempel sandi di sana.');
 }
 async function onAclToggle(which) {
   var msg = document.getElementById('acl-msg');
-  if (!S.acl) { msg.className = 'msg err'; msg.textContent = 'Status belum terbaca.'; return; }
+  if (!S.acl) { msg.className = 'msg err'; msg.textContent = 'Status not read yet.'; return; }
   var target = which === 'lan' ? !S.acl.telnetLan : !S.acl.telnetWifi;
-  if (target && !confirm('Aktifkan Telnet ' + (which === 'lan' ? 'LAN' : 'WiFi') + '? Port 23 terbuka dengan sandi root saat ini.')) return;
-  msg.className = 'msg'; msg.textContent = 'Menyimpan…';
+  if (target && !confirm('Aktifkan Telnet ' + (which === 'lan' ? 'LAN' : 'WiFi') + '? Port 23 opens with the current root password.')) return;
+  msg.className = 'msg'; msg.textContent = 'Saving…';
   try {
     var res = await setAcl(which === 'lan' ? target : S.acl.telnetLan, which === 'wifi' ? target : S.acl.telnetWifi);
     if (!res.ok && res.code !== 'unknown') throw new Error(res.code);
@@ -4625,23 +4625,23 @@ async function onAclToggle(which) {
     S.acl = check;
     render();
     var m2 = document.getElementById('acl-msg');
-    if (m2) { m2.className = seen ? 'msg ok' : 'msg err'; m2.textContent = seen ? ('Telnet ' + (which === 'lan' ? 'LAN' : 'WiFi') + ' ' + (target ? 'aktif' : 'mati') + ' dan terverifikasi.') : 'Router menjawab OK tapi belum terlihat.'; }
+    if (m2) { m2.className = seen ? 'msg ok' : 'msg err'; m2.textContent = seen ? ('Telnet ' + (which === 'lan' ? 'LAN' : 'WiFi') + ' ' + (target ? 'on' : 'off') + ' dan terverifikasi.') : 'Router replied OK but not visible yet.'; }
   } catch (e) {
     if (e && e.expired) return boot(true);
     var m3 = document.getElementById('acl-msg');
-    if (m3) { m3.className = 'msg err'; m3.textContent = 'Gagal (' + (e.message || 'jaringan') + ').'; }
+    if (m3) { m3.className = 'msg err'; m3.textContent = 'Failed (' + (e.message || 'jaringan') + ').'; }
   }
 }
 async function onProfileSave() {
   var msg = document.getElementById('prof-msg');
   var name = (document.getElementById('profile-name').value || '').trim().slice(0, 40);
-  if (!name) { msg.className = 'msg err'; msg.textContent = 'Isi nama profil.'; return; }
+  if (!name) { msg.className = 'msg err'; msg.textContent = 'Enter a profile name.'; return; }
   var list = loadJSON(PROFILES_KEY, []);
   list.push(Object.assign({ name: name }, captureSettings()));
   saveJSON(PROFILES_KEY, list);
   render();
   var m2 = document.getElementById('prof-msg');
-  if (m2) { m2.className = 'msg ok'; m2.textContent = 'Profil "' + name + '" tersimpan.'; }
+  if (m2) { m2.className = 'msg ok'; m2.textContent = 'Profil "' + name + '" saved.'; }
 }
 async function onProfileApply(i, btn) {
   var list = loadJSON(PROFILES_KEY, []);
@@ -4699,7 +4699,7 @@ async function onProfileApply(i, btn) {
 async function onProfileDel(i) {
   var list = loadJSON(PROFILES_KEY, []);
   if (!list[i]) return;
-  if (!confirm('Hapus profil "' + list[i].name + '"?')) return;
+  if (!confirm('Delete profile "' + list[i].name + '"?')) return;
   list.splice(i, 1);
   saveJSON(PROFILES_KEY, list);
   render();
@@ -4707,7 +4707,7 @@ async function onProfileDel(i) {
 function onProfileExport() {
   var msg = document.getElementById('prof-msg');
   var list = loadJSON(PROFILES_KEY, []);
-  if (!list.length) { msg.className = 'msg err'; msg.textContent = 'Belum ada profil.'; return; }
+  if (!list.length) { msg.className = 'msg err'; msg.textContent = 'No profiles yet.'; return; }
   var blob = new Blob([JSON.stringify(list)], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -4763,13 +4763,13 @@ var crackJob = null;
 function cfgCliHtml() {
   var cli = S.cfgCli || [];
   var rows = cli.length ? cli.map(function (c) {
-    var act = (c.pwFound ? '<span class="pill bad mono">' + esc(c.pwFound) + '</span> ' : '') + (c.hex ? '<button class="btn small" data-crackcli="' + esc(c.user) + '">Pecahkan</button> <button class="btn small" data-hccli="' + esc(c.user) + '">Hashcat</button>' : '<span class="dim">Mode ' + esc(c.mode || '?') + '</span>');
-    return '<tr><td data-h="Akun" class="mono">' + esc(c.user) + '</td><td data-h="Mode" class="mono">' + esc(c.mode || '-') + '</td><td data-h="Aksi">' + act + '</td></tr>';
+    var act = (c.pwFound ? '<span class="pill bad mono">' + esc(c.pwFound) + '</span> ' : '') + (c.hex ? '<button class="btn small" data-crackcli="' + esc(c.user) + '">Crack</button> <button class="btn small" data-hccli="' + esc(c.user) + '">Hashcat</button>' : '<span class="dim">Mode ' + esc(c.mode || '?') + '</span>');
+    return '<tr><td data-h="Account" class="mono">' + esc(c.user) + '</td><td data-h="Mode" class="mono">' + esc(c.mode || '-') + '</td><td data-h="Action">' + act + '</td></tr>';
   }).join('') : '<tr><td colspan="3">Tak ada akun CLI.</td></tr>';
   var t = S.cfgTelnet;
-  var tline = t ? ('Telnet: ' + (t.access === '1' ? 'AKTIF port ' + (t.port || '23') + ' (coba root / adminHW)' : 'mati')) : 'Status Telnet tak terbaca.';
-  return '<p class="dim" style="margin:12px 0 6px">Akun CLI (Telnet/serial):</p>' +
-    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Akun</th><th>Mode</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+  var tline = t ? ('Telnet: ' + (t.access === '1' ? 'ACTIVE port ' + (t.port || '23') + ' (try root / adminHW)' : 'off')) : 'Telnet status not read.';
+  return '<p class="dim" style="margin:12px 0 6px">CLI accounts (Telnet/serial):</p>' +
+    '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Account</th><th>Mode</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<p class="dim" style="font-size:12px">' + esc(tline) + '</p>';
 }
 function onCrackOpen(cli, user) {
@@ -4782,7 +4782,7 @@ function onCrackOpen(cli, user) {
   document.getElementById('cfg-crack-tgt').textContent = 'Target: ' + u.user + (cli ? ' (CLI)' : ' (web)') + ' Salt: ' + u.salt;
   document.getElementById('cfg-crack-hash').textContent = 'Hash: ' + u.hex;
   document.getElementById('cfg-crack-bar').style.width = '0%';
-  msg.className = 'msg'; msg.textContent = 'Siap. PBKDF2-SHA256 5000x per kandidat, dihitung lokal di browser.';
+  msg.className = 'msg'; msg.textContent = 'Ready. PBKDF2-SHA256 5000x per candidate, computed locally in the browser.';
   row.style.display = '';
   row.scrollIntoView({ block: 'nearest' });
 }
@@ -4791,20 +4791,20 @@ async function onCrackStart() {
   var t = S.crackTarget;
   var msg = document.getElementById('cfg-crack-msg');
   var bar = document.getElementById('cfg-crack-bar');
-  if (!t) { msg.className = 'msg err'; msg.textContent = 'Pilih target dulu (tombol Pecahkan).'; return; }
+  if (!t) { msg.className = 'msg err'; msg.textContent = 'Pick a target first (the Crack button).'; return; }
   if (crackJob) return;
   var cands = [], seen = {};
   if (document.getElementById('cfg-crack-def').checked) cands = cands.concat(CRACK_DEFAULTS);
   document.getElementById('cfg-crack-words').value.split(/\r?\n/).forEach(function (w) { w = w.trim(); if (w) cands.push(w); });
   cands = cands.filter(function (w) { if (seen[w]) return false; seen[w] = 1; return true; });
-  if (!cands.length) { msg.className = 'msg err'; msg.textContent = 'Daftar kosong.'; return; }
+  if (!cands.length) { msg.className = 'msg err'; msg.textContent = 'Empty list.'; return; }
   crackJob = { stop: false };
   var t0 = Date.now(), i;
   msg.className = 'msg'; msg.textContent = 'Berjalan…';
   for (i = 0; i < cands.length; i++) {
     if (crackJob.stop) break;
     var hex = '';
-    try { hex = pbkdf2Sha256Hex(cands[i], t.salt, 5000, 32); } catch (e) { crackJob = null; msg.className = 'msg err'; msg.textContent = 'Gagal hitung (' + i + ').'; return; }
+    try { hex = pbkdf2Sha256Hex(cands[i], t.salt, 5000, 32); } catch (e) { crackJob = null; msg.className = 'msg err'; msg.textContent = 'Compute failed (' + i + ').'; return; }
     if (hex === t.want) {
       bar.style.width = '100%';
       msg.className = 'msg ok'; msg.textContent = 'KETEMU: ' + cands[i] + ' (akun ' + t.user + '). Login manual di UI asli.';
@@ -4832,13 +4832,13 @@ function hcLineFor(t) {
 function onHcCopyBtn() {
   var t = S.crackTarget;
   if (!t) return;
-  copyText(hcLineFor(t), document.getElementById('cfg-crack-msg'), 'Baris hashcat tersalin (mode 10900).');
+  copyText(hcLineFor(t), document.getElementById('cfg-crack-msg'), 'Hashcat line copied (mode 10900).');
 }
 function onHcRow(cli, user) {
   var list = cli ? S.cfgCli : S.cfgUsers, u = null;
   (list || []).forEach(function (x) { if (x.user === user) u = x; });
   if (!u || !u.hex) return;
-  copyText(hcLineFor({ salt: u.salt, want: u.hex }), document.getElementById('cfg-an-msg'), 'Baris hashcat ' + user + ' tersalin (mode 10900).');
+  copyText(hcLineFor({ salt: u.salt, want: u.hex }), document.getElementById('cfg-an-msg'), 'Hashcat line ' + user + ' tersalin (mode 10900).');
 }
 function cfgEncFields(xml) {
   var out = [], seen = {}, m;
@@ -4859,22 +4859,22 @@ function cfgAnalysisHtml(xml) {
   var users = S.cfgUsers && S.cfgUsers.length ? S.cfgUsers : parseCfgUsers(xml);
   var urows = users.length ? users.map(function (u) {
     var role = u.level === '0' ? 'Super-admin' : (u.level === '1' ? 'Biasa' : 'lv' + u.level);
-    var pw = u.pwFound ? '<span class="pill bad mono">' + esc(u.pwFound) + '</span>' : (u.locked ? '<span class="dim">Terkunci (tak bisa dibaca)</span>' : '<span class="mono">' + esc(u.pw) + '</span>');
-    var act = u.hex ? '<button class="btn small" data-crack="' + esc(u.user) + '">Pecahkan</button> <button class="btn small" data-hc="' + esc(u.user) + '">Hashcat</button>' : (u.locked ? '<span class="dim">Mode ' + esc(u.passmode || '?') + '</span>' : '');
-    return '<tr><td data-h="Akun" class="mono">' + esc(u.user) + '</td><td data-h="Peran">' + role + '</td><td data-h="Aktif">' + (u.enabled === '0' ? 'Mati' : 'Ya') + '</td><td data-h="Sandi">' + pw + '</td><td data-h="Aksi">' + act + '</td></tr>';
-  }).join('') : '<tr><td colspan="5">Tak ada akun terbaca.</td></tr>';
+    var pw = u.pwFound ? '<span class="pill bad mono">' + esc(u.pwFound) + '</span>' : (u.locked ? '<span class="dim">Locked (unreadable)</span>' : '<span class="mono">' + esc(u.pw) + '</span>');
+    var act = u.hex ? '<button class="btn small" data-crack="' + esc(u.user) + '">Crack</button> <button class="btn small" data-hc="' + esc(u.user) + '">Hashcat</button>' : (u.locked ? '<span class="dim">Mode ' + esc(u.passmode || '?') + '</span>' : '');
+    return '<tr><td data-h="Account" class="mono">' + esc(u.user) + '</td><td data-h="Role">' + role + '</td><td data-h="Active">' + (u.enabled === '0' ? 'Off' : 'Yes') + '</td><td data-h="Password">' + pw + '</td><td data-h="Action">' + act + '</td></tr>';
+  }).join('') : '<tr><td colspan="5">No account read.</td></tr>';
   var wifi = cfgWifiList(xml);
   var wrows = wifi.length ? wifi.map(function (w) {
-    return '<tr><td data-h="Radio" class="mono">.' + esc(w.instance) + '</td><td data-h="SSID">' + esc(w.ssid || '-') + '</td><td data-h="Sandi" class="mono">' + esc(w.psk ? w.psk : '(kosong)') + '</td></tr>';
-  }).join('') : '<tr><td colspan="3">Tak ada WiFi terbaca.</td></tr>';
+    return '<tr><td data-h="Radio" class="mono">.' + esc(w.instance) + '</td><td data-h="SSID">' + esc(w.ssid || '-') + '</td><td data-h="Password" class="mono">' + esc(w.psk ? w.psk : '(empty)') + '</td></tr>';
+  }).join('') : '<tr><td colspan="3">No WiFi read.</td></tr>';
   var tele = null;
   users.forEach(function (u) { if (u.user === 'telecomadmin') tele = u; });
-  var note = tele ? (tele.locked ? (tele.hex ? 'telecomadmin terkunci (PBKDF2). Jalur: Pecahkan di tabel, atau buat patched di bawah.' : 'telecomadmin mode ' + tele.passmode + ' (belum didukung). Jalur: buat patched di bawah.') : 'telecomadmin plaintext: ' + tele.pw) : 'telecomadmin tak ada di file ini.';
+  var note = tele ? (tele.locked ? (tele.hex ? 'telecomadmin locked (PBKDF2). Path: Crack it in the table, or build a patched file below.' : 'telecomadmin mode ' + tele.passmode + ' (not supported yet). Path: build a patched file below.') : 'telecomadmin plaintext: ' + tele.pw) : 'telecomadmin tak ada di file ini.';
   var findings = auditFindings(users, S.cfgCli || [], S.cfgTelnet, wifi, wpsActive());
   var encFields = cfgEncFields(xml);
-  var encHtml = encFields.length ? '<p class="dim" style="margin:12px 0 6px">Field terenkripsi terbaca (' + encFields.length + '):</p><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Field</th><th>Nilai</th></tr></thead><tbody>' + encFields.map(function (e) { return '<tr><td data-h="Field" class="mono">' + esc(e.ctx) + '</td><td data-h="Nilai" class="mono">' + esc(e.val) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="dim" style="font-size:12px">Termasuk sandi PPPoE dan broadband. Jangan dibagikan.</p>' : '';
-  return auditHtml(findings) + '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Akun</th><th>Peran</th><th>Aktif</th><th>Sandi</th><th></th></tr></thead><tbody>' + urows + '</tbody></table></div>' +
-    '<div style="overflow-x:auto;margin-top:8px"><table class="grid"><thead><tr><th>Radio</th><th>SSID</th><th>Sandi</th></tr></thead><tbody>' + wrows + '</tbody></table></div>' +
+  var encHtml = encFields.length ? '<p class="dim" style="margin:12px 0 6px">Field terenkripsi read (' + encFields.length + '):</p><div style="overflow-x:auto"><table class="grid"><thead><tr><th>Field</th><th>Nilai</th></tr></thead><tbody>' + encFields.map(function (e) { return '<tr><td data-h="Field" class="mono">' + esc(e.ctx) + '</td><td data-h="Nilai" class="mono">' + esc(e.val) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="dim" style="font-size:12px">Includes PPPoE and broadband passwords. Do not share.</p>' : '';
+  return auditHtml(findings) + '<div style="overflow-x:auto"><table class="grid"><thead><tr><th>Account</th><th>Role</th><th>Active</th><th>Password</th><th></th></tr></thead><tbody>' + urows + '</tbody></table></div>' +
+    '<div style="overflow-x:auto;margin-top:8px"><table class="grid"><thead><tr><th>Radio</th><th>SSID</th><th>Password</th></tr></thead><tbody>' + wrows + '</tbody></table></div>' +
     '<p class="dim" style="font-size:12px">' + esc(note) + '</p>' + encHtml + cfgCliHtml();
 }
 var QUICK_DEFAULTS = ['admin', 'adminHW', 'telecomadmin', 'admintelecom', 'support', 'Support', 'root', 'user', 'guest', 'password', 'password123', 'admin123', '12345678', 'nethome123', 'huawei123', 'nE7jA%5m'];
@@ -4889,7 +4889,7 @@ function auditHtml(f) {
   var head = '<p class="dim" style="margin:0 0 6px">Audit keamanan: ' + (f.length ? f.length + ' temuan (' + hi + ' serius)' : 'tak ada temuan') + '.</p>';
   var sc = securityScore(f);
   var scStatus = sc.cls === 'on' ? 'up' : (sc.cls === 'warn' ? 'unknown' : 'down');
-  var scoreHtml = '<div class="strip" style="margin:0 0 12px"><span class="status ' + scStatus + '">' + sc.score + '</span><div class="meta"><span>Skor keamanan <b>' + esc(sc.grade) + '</b></span><span class="dim">dari 100, dikurangi 25 per temuan serius dan 10 per temuan cek</span></div></div>';
+  var scoreHtml = '<div class="strip" style="margin:0 0 12px"><span class="status ' + scStatus + '">' + sc.score + '</span><div class="meta"><span>Skor keamanan <b>' + esc(sc.grade) + '</b></span><span class="dim">out of 100, minus 25 per serious finding and 10 per check finding</span></div></div>';
   return scoreHtml + head + f.map(function (x) {
     var cls = x.sev === 'high' ? 'pill bad' : (x.sev === 'ok' ? 'pill on' : 'pill');
     var tag = x.sev === 'high' ? 'Serius' : (x.sev === 'ok' ? 'Info' : 'Cek');
@@ -4929,38 +4929,38 @@ async function runQuickDefaults(msg) {
       if (t.pwFound) continue;
       left = true;
       try { if (pbkdf2Sha256Hex(QUICK_DEFAULTS[i], t.salt, 5000, 32) === t.hex) t.pwFound = QUICK_DEFAULTS[i]; }
-      catch (e) { if (msg) { msg.className = 'msg err'; msg.textContent = 'Gagal cek cepat.'; } return; }
+      catch (e) { if (msg) { msg.className = 'msg err'; msg.textContent = 'Quick check failed.'; } return; }
     }
     if (!left) break;
-    if (msg) msg.textContent = 'Cek sandi umum ' + (i + 1) + '/' + QUICK_DEFAULTS.length + '…';
+    if (msg) msg.textContent = 'Check common passwords ' + (i + 1) + '/' + QUICK_DEFAULTS.length + '…';
     await new Promise(function (r) { setTimeout(r, 0); });
   }
   var hits = tgts.filter(function (t) { return t.pwFound; }).length;
   cfgShowResults();
-  if (msg) { msg.className = 'msg ' + (hits ? 'err' : 'ok'); msg.textContent = hits ? hits + ' akun bersandi umum (lihat temuan).' : 'Tak ada sandi umum dari ' + QUICK_DEFAULTS.length + ' kandidat.'; }
+  if (msg) { msg.className = 'msg ' + (hits ? 'err' : 'ok'); msg.textContent = hits ? hits + ' akun bersandi umum (lihat temuan).' : 'No common password from ' + QUICK_DEFAULTS.length + ' kandidat.'; }
 }
 async function onCfgLive() {
   var msg = document.getElementById('cfg-an-msg');
   if (!msg) return;
-  if (isAdmin()) { msg.className = 'msg err'; msg.textContent = 'Butuh login Support (halaman config disembunyikan untuk Admin).'; return; }
-  msg.className = 'msg'; msg.textContent = 'Mengunduh config dari router…';
+  if (isAdmin()) { msg.className = 'msg err'; msg.textContent = 'Needs a Support login (the config page is hidden for Admin).'; return; }
+  msg.className = 'msg'; msg.textContent = 'Downloading config from the router…';
   var text = '';
   try { text = await fetchConfigText(); }
   catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal baca config dari router.';
+    msg.className = 'msg err'; msg.textContent = 'Failed to read config from the router.';
     return;
   }
   cfgIngest(text, 'router-live');
   cfgShowResults();
-  msg.className = 'msg ok'; msg.textContent = 'Config router terbaca (' + text.length + ' byte).';
+  msg.className = 'msg ok'; msg.textContent = 'Router config read (' + text.length + ' byte).';
   runQuickDefaults(msg);
 }
 function onCfgAnalyze() {
   var msg = document.getElementById('cfg-an-msg');
   var inp = document.getElementById('cfg-file');
   var f = inp && inp.files && inp.files[0];
-  if (!f) { msg.className = 'msg err'; msg.textContent = 'Pilih file config dulu.'; return; }
+  if (!f) { msg.className = 'msg err'; msg.textContent = 'Pick a config file first.'; return; }
   msg.className = 'msg'; msg.textContent = 'Membaca…';
   var rd = new FileReader();
   rd.onload = function () {
@@ -4970,33 +4970,33 @@ function onCfgAnalyze() {
       if (text.indexOf('InternetGatewayDevice') < 0 || text.length < 1000) { msg.className = 'msg err'; msg.textContent = 'Bukan file config valid.'; return; }
       cfgIngest(text, f.name);
       cfgShowResults();
-      msg.className = 'msg ok'; msg.textContent = f.name + ' terbaca (' + text.length + ' byte)' + (enc ? ', terdekripsi' : '') + '.';
+      msg.className = 'msg ok'; msg.textContent = f.name + ' read (' + text.length + ' byte)' + (enc ? ', terdekripsi' : '') + '.';
       runQuickDefaults(msg);
     }
     if (enc) {
-      msg.textContent = 'Mendekripsi config terenkripsi…';
-      hwDecryptConfigXml(buf).then(proceed, function (e) { msg.className = 'msg err'; msg.textContent = 'Gagal dekripsi: ' + (e && e.message ? e.message : 'format tak didukung') + '.'; });
+      msg.textContent = 'Decrypting encrypted config…';
+      hwDecryptConfigXml(buf).then(proceed, function (e) { msg.className = 'msg err'; msg.textContent = 'Decrypt failed: ' + (e && e.message ? e.message : 'format not supported') + '.'; });
     } else {
       var text = '';
       try { text = new TextDecoder('utf-8', { fatal: false }).decode(buf); } catch (e) {}
       proceed(text);
     }
   };
-  rd.onerror = function () { msg.className = 'msg err'; msg.textContent = 'Gagal baca file.'; };
+  rd.onerror = function () { msg.className = 'msg err'; msg.textContent = 'Failed to read file.'; };
   rd.readAsArrayBuffer(f);
 }
 function onCfgPatch() {
   var msg = document.getElementById('cfg-patch-msg');
   var pwEl = document.getElementById('cfg-newpass');
   var pw = pwEl ? pwEl.value.trim() : '';
-  if (!S.cfgText) { msg.className = 'msg err'; msg.textContent = 'Analisis file dulu.'; return; }
+  if (!S.cfgText) { msg.className = 'msg err'; msg.textContent = 'Analyze a file first.'; return; }
   var target = ((document.getElementById('cfg-target') || {}).value || 'telecomadmin').trim();
   var r = patchCfgSuperadmin(S.cfgText, target, pw);
   if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.err; return; }
   S.cfgPatched = r.text;
   dlTextFile('hw_ctree-patched.xml', r.text, 'text/xml');
   document.getElementById('cfg-up-patch').disabled = false;
-  msg.className = 'msg ok'; msg.textContent = 'Patched terunduh. Cek isi, lalu Upload hasil patch.';
+  msg.className = 'msg ok'; msg.textContent = 'Patched file downloaded. Check it, then Upload the patch.';
 }
 async function uploadConfigXml(text) {
   try { await apiText('html/ssmp/common/StartFileLoad.asp'); } catch (e) {}
@@ -5018,9 +5018,9 @@ async function onCfgUpload(which) {
   var msg = document.getElementById('cfg-up-msg');
   var text = which === 'patch' ? S.cfgPatched : S.cfgText;
   var label = which === 'patch' ? 'hasil patch' : 'file asli';
-  if (!text) { msg.className = 'msg err'; msg.textContent = 'Analisis file dulu.'; return; }
+  if (!text) { msg.className = 'msg err'; msg.textContent = 'Analyze a file first.'; return; }
   var cb = document.getElementById('cfg-backup');
-  if (!cb || !cb.checked) { msg.className = 'msg err'; msg.textContent = 'Centang konfirmasi cadangan dulu.'; return; }
+  if (!cb || !cb.checked) { msg.className = 'msg err'; msg.textContent = 'Tick the backup confirmation first.'; return; }
   if (text.indexOf('InternetGatewayDevice') < 0 || text.length < 1000) { msg.className = 'msg err'; msg.textContent = 'File bukan config valid.'; return; }
   if (!confirm('Upload ' + label + '? Router restart 2-3 menit. File salah bisa brick. Lanjut?')) return;
   msg.className = 'msg'; msg.textContent = 'Mengupload ' + label + '…';
@@ -5028,36 +5028,36 @@ async function onCfgUpload(which) {
   try { res = await uploadConfigXml(text); }
   catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal upload (jaringan?). Router kemungkinan tak berubah.';
+    msg.className = 'msg err'; msg.textContent = 'Upload failed (network?). The router probably did not change.';
     return;
   }
   if (res === 'reboot') {
-    msg.className = 'msg ok'; msg.textContent = 'Diterima, router restart. Tunggu 2-3 menit, login lagi' + (which === 'patch' ? ' sebagai telecomadmin.' : '.');
+    msg.className = 'msg ok'; msg.textContent = 'Accepted, the router restarts. Wait 2-3 minutes, sign in again' + (which === 'patch' ? ' sebagai telecomadmin.' : '.');
     (function poll(n) {
       if (n <= 0) return;
       setTimeout(function () {
-        fetch('/', { method: 'HEAD', cache: 'no-store' }).then(function () { msg.textContent += ' Router sudah nyala.'; }).catch(function () { poll(n - 1); });
+        fetch('/', { method: 'HEAD', cache: 'no-store' }).then(function () { msg.textContent += ' Router is up now.'; }).catch(function () { poll(n - 1); });
       }, 5000);
     })(36);
   }
-  else if (res === 'rejected') { msg.className = 'msg err'; msg.textContent = 'Ditolak router (s1012). File tak cocok / akun tak boleh upload.'; }
-  else if (res === 'dropped') { msg.className = 'msg'; msg.textContent = 'Koneksi putus (kemungkinan router restart). Tunggu 2-3 menit.'; }
-  else if (res === 'notoken') { msg.className = 'msg err'; msg.textContent = 'Token upload tak didapat (sesi?). Muat ulang konsol.'; }
-  else { msg.className = 'msg err'; msg.textContent = 'Respons tak dikenal (' + res + '). Cek router manual.'; }
+  else if (res === 'rejected') { msg.className = 'msg err'; msg.textContent = 'Rejected (s1012). File mismatch, or the account cannot upload.'; }
+  else if (res === 'dropped') { msg.className = 'msg'; msg.textContent = 'Connection dropped (router may be restarting). Wait 2-3 minutes.'; }
+  else if (res === 'notoken') { msg.className = 'msg err'; msg.textContent = 'Could not get an upload token (session?). Reload the console.'; }
+  else { msg.className = 'msg err'; msg.textContent = 'Unknown response (' + res + '). Cek router manual.'; }
 }
 async function onCfgDl(btn) {
   var b = btn && btn.target ? btn.target : null;
   var msg = document.getElementById('cfg-msg');
-  if (isAdmin()) { msg.className = 'msg err'; msg.textContent = 'Butuh login Support (halaman config disembunyikan untuk Admin).'; return; }
-  if (!confirm('Unduh config? Berkas berisi sandi plaintext. Simpan aman.')) return;
+  if (isAdmin()) { msg.className = 'msg err'; msg.textContent = 'Needs a Support login (the config page is hidden for Admin).'; return; }
+  if (!confirm('Download config? The file holds plaintext passwords. Store it safely.')) return;
   if (b) b.disabled = true;
-  msg.className = 'msg'; msg.textContent = 'Mengunduh…';
+  msg.className = 'msg'; msg.textContent = 'Downloading…';
   try {
     await downloadConfig();
     msg.className = 'msg ok'; msg.textContent = 'Berkas config terunduh.';
   } catch (e) {
     if (e && e.expired) return boot(true);
-    msg.className = 'msg err'; msg.textContent = 'Gagal mengunduh. Coba lagi.';
+    msg.className = 'msg err'; msg.textContent = 'Download failed. Try again.';
   }
   if (b) b.disabled = false;
 }
@@ -5078,12 +5078,12 @@ function speedBust(url) {
 }
 function speedResHtml() {
   var s = S.speed;
-  if (!s) return '<p class="dim" style="font-size:13px">Ukur ping, unduh, unggah. Butuh internet aktif; memakan ±30 MB kuota.</p>';
+  if (!s) return '<p class="dim" style="font-size:13px">Measures ping, download, upload. Needs internet; uses about 30 MB of data.</p>';
   return kvHtml([
     ['Ping LAN', s.lan == null ? '-' : s.lan.toFixed(0) + ' ms'],
     ['Ping internet', s.net == null ? '-' : s.net.toFixed(0) + ' ms (jitter ' + s.jit.toFixed(0) + ' ms' + (s.pingSrv ? ', ' + s.pingSrv : '') + ')'],
-    ['Unduh', s.down == null ? 'gagal' : s.down.toFixed(1) + ' Mbps' + (s.downSrv ? ' (' + s.downSrv + ')' : '')],
-    ['Unggah', s.up == null ? 'tak terukur' : s.up.toFixed(1) + ' Mbps' + (s.upSrv ? ' (' + s.upSrv + ')' : '')],
+    ['Download', s.down == null ? 'failed' : s.down.toFixed(1) + ' Mbps' + (s.downSrv ? ' (' + s.downSrv + ')' : '')],
+    ['Upload', s.up == null ? 'tak terukur' : s.up.toFixed(1) + ' Mbps' + (s.upSrv ? ' (' + s.upSrv + ')' : '')],
     ['Waktu', s.at]
   ]);
 }
@@ -5159,7 +5159,7 @@ async function serverMeasure(kind, secs) {
 async function probeTachyon() {
   var msg = document.getElementById('tach-msg');
   function say(t, ok) { if (msg) { msg.className = ok === true ? 'msg ok' : ok === false ? 'msg err' : 'msg'; msg.textContent = t; } }
-  say('Memeriksa…');
+  say('Checking…');
   try {
     var r = await speedFetch(SPEED.tachDown, { cache: 'no-store', mode: 'cors', credentials: 'omit' }, 8000);
     if (r.ok) {
@@ -5168,11 +5168,11 @@ async function probeTachyon() {
         if (u.ok) {
           S.speedLocal = { down: SPEED.tachDown, up: SPEED.tachUp };
           try { localStorage.setItem(TACH_KEY, JSON.stringify(S.speedLocal)); } catch (e) {}
-          say('Server lokal Tachyon aktif. Dipakai prioritas.', true);
+          say('Local Tachyon server up. Used as priority.', true);
           return;
         }
       } catch (e) {}
-      say('Server Tachyon lokal setengah jalan (unduh OK, unggah tidak). Speed test pakai Cloudflare.');
+      say('Local Tachyon server half up (download OK, upload not). Speed test uses Cloudflare.');
       return;
     }
   } catch (e) {}
@@ -5181,20 +5181,20 @@ async function probeTachyon() {
     if (srv && srv.down && srv.down.ok && srv.up && srv.up.ok) {
       S.speedLocal = { down: SPEED.tachDown, up: SPEED.tachUp, via: 'server' };
       try { localStorage.setItem(TACH_KEY, JSON.stringify(S.speedLocal)); } catch (e) {}
-      say('Server lokal aktif (ukur via server konsol; CORS browser wajar diblokir).', true);
+      say('Local server up (measured via the console server; browser CORS is normally blocked).', true);
       return;
     }
     if (srv) {
       var dOk = !!(srv.down && srv.down.ok), uOk = !!(srv.up && srv.up.ok);
-      say((dOk || uOk) ? 'Server Tachyon lokal sebagian aktif (unduh ' + (dOk ? 'OK' : 'tidak') + ', unggah ' + (uOk ? 'OK' : 'tidak') + '). Speed test pakai Cloudflare.' : 'Server Tachyon lokal tidak aktif. Wajar, speed test tetap jalan via Cloudflare.');
+      say((dOk || uOk) ? 'Local Tachyon server partly up (download ' + (dOk ? 'OK' : 'not') + ', unggah ' + (uOk ? 'OK' : 'not') + '). Speed test pakai Cloudflare.' : 'Local Tachyon server is down. That is normal; the speed test still runs via Cloudflare.');
       return;
     }
   } catch (e) { if (e && e.message === 'bridge-old') { say('Server konsol versi lama. Restart jalan.cmd (Ctrl+C, dobel-klik lagi).', false); return; } }
   try {
     var o = await speedFetch(SPEED.ooklaLat, { cache: 'no-store', mode: 'cors', credentials: 'omit' }, 8000);
-    if (o && o.ok) { say('Server Ookla Tachyon terdeteksi, pola belum didukung.'); return; }
+    if (o && o.ok) { say('Ookla Tachyon server detected, pattern not supported yet.'); return; }
   } catch (e) {}
-  say('Server Tachyon lokal tidak terjangkau. Wajar, speed test tetap jalan via Cloudflare.');
+  say('Local Tachyon server unreachable. That is normal; the speed test still runs via Cloudflare.');
 }
 async function speedDown(urls, secs, workers, cap) {
   var acc = { bytes: 0, errors: 0 };
@@ -5274,7 +5274,7 @@ async function onSpeedRun() {
     S.speedRunning = false;
     S.speedStopped = true;
     if (S.speedAbort) S.speedAbort();
-    speedLive('Menghentikan…');
+    speedLive('Stopping…');
     return;
   }
   S.speedRunning = true;
@@ -5335,7 +5335,7 @@ async function onSpeedRun() {
       var hb = document.getElementById('speed-hist');
       if (hb) hb.innerHTML = histHtml();
     }
-    speedLive(S.speedStopped ? 'Dihentikan.' : (res.down == null && res.net == null ? 'Gagal. Cek internet lalu coba lagi.' : 'Selesai.'));
+    speedLive(S.speedStopped ? 'Dihentikan.' : (res.down == null && res.net == null ? 'Failed. Check the internet and try again.' : 'Selesai.'));
   } finally {
     S.speedRunning = false;
     S.speedAbort = null;
@@ -5345,23 +5345,23 @@ async function onSpeedRun() {
   }
 }
 async function onReboot() {
-  if (!confirm('Restart router? Internet putus 1-2 menit.')) return;
+  if (!confirm('Restart the router? Internet drops for 1-2 minutes.')) return;
   var root = $('#hgkonsol');
-  root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">Mengirim perintah restart…</p><p>Jangan matikan router.</p></div></div></div>';
+  root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">Sending restart command…</p><p>Do not power off the router.</p></div></div></div>';
   try {
     var res = await sendReboot();
     if (res.ok === null) {
-      viewFatal(root, 'Status restart tak pasti', 'Koneksi terputus saat mengirim perintah. Pantau lampu router; bila online, muat ulang halaman ini.');
+      viewFatal(root, 'Status restart tak pasti', 'Connection dropped while sending the command. Watch the router lights; if online, reload this page.');
       return;
     }
     if (!res.ok) {
-      viewFatal(root, 'Restart gagal (' + res.code + ')', 'Perintah ditolak. Coba lagi atau restart lewat UI asli.');
+      viewFatal(root, 'Restart failed (' + res.code + ')', 'Command rejected. Try again or restart from the stock UI.');
       return;
     }
   } catch (e) {
     if (e && e.expired) return boot(true);
   }
-  root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">Router restart…</p><p id="rb-count">Menunggu router online, cek tiap 10 detik.</p></div></div></div>';
+  root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">Router restart…</p><p id="rb-count">Waiting for the router, checking every 10 seconds.</p></div></div></div>';
   var tries = 0;
   async function poll() {
     tries++;
@@ -5374,11 +5374,11 @@ async function onReboot() {
       if (r.ok && t.length > 200 && t.indexOf('Waiting...') < 0 && /login\.cgi|LoginTimes|MainPage|HG8245/i.test(t)) { location.reload(); return; }
     } catch (e) {}
     if (tries >= 18) {
-      viewFatal(root, 'Router belum online', 'Tunggu sebentar lalu muat ulang halaman ini.');
+      viewFatal(root, 'Router not online yet', 'Wait a moment, then reload this page.');
       return;
     }
     var c2 = $('#rb-count');
-    if (c2) c2.textContent = 'Menunggu router online, cek ' + tries + ' dari 18.';
+    if (c2) c2.textContent = 'Waiting for router, check ' + tries + ' dari 18.';
     setTimeout(poll, 10000);
   }
   setTimeout(poll, 15000);
@@ -5389,8 +5389,8 @@ function viewLoading(root, what) {
 }
 function viewFatal(root, title, desc) {
   root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">' + esc(title) + '</p><p>' + esc(desc) + '</p>' +
-    '<button class="btn primary" id="fatal-retry">Coba lagi</button> ' +
-    '<button class="btn" id="fatal-stock">Buka UI asli</button></div></div></div>';
+    '<button class="btn primary" id="fatal-retry">Try again</button> ' +
+    '<button class="btn" id="fatal-stock">Open stock UI</button></div></div></div>';
   $('#fatal-retry').addEventListener('click', function () { boot(true); });
   $('#fatal-stock').addEventListener('click', function () {
     try { sessionStorage.setItem(OFF_KEY, OFF_VAL); } catch (e) {}
@@ -5399,15 +5399,15 @@ function viewFatal(root, title, desc) {
 }
 function viewLogin(root, info, loginSrc) {
   var lock = info.lockLeft && info.lockLeft !== '0' ? 'Terkunci ' + info.lockLeft + ' detik karena salah beruntun. Tunggu hitungan selesai.' : '';
-  var left = info.times && info.times !== '0' ? 'Sisa percobaan sebelum kunci: ' + Math.max(0, 3 - parseInt(info.times, 10)) + '.' : '';
+  var left = info.times && info.times !== '0' ? 'Attempts left before lockout: ' + Math.max(0, 3 - parseInt(info.times, 10)) + '.' : '';
   root.innerHTML = '<div class="wrap"><div class="login-box"><div class="panel">' +
-    '<h2>Masuk router</h2><p class="sub">Sesi habis atau belum masuk. Kredensial hanya dikirim ke ' + esc(ROUTER_HOST) + '.</p>' +
+    '<h2>Sign in to router</h2><p class="sub">Session expired or not signed in. Credentials are only sent to ' + esc(ROUTER_HOST) + '.</p>' +
     (lock ? '<p class="sub">' + esc(lock) + '</p>' : '') +
     (left ? '<p class="sub">' + esc(left) + '</p>' : '') +
-    '<div class="field"><label for="lg-u">Nama akun</label><input type="text" id="lg-u" value="Support" autocomplete="username"></div>' +
-    '<div class="field"><label for="lg-p">Sandi</label>' +
+    '<div class="field"><label for="lg-u">Account name</label><input type="text" id="lg-u" value="Support" autocomplete="username"></div>' +
+    '<div class="field"><label for="lg-p">Password</label>' +
     '<div class="pw-wrap"><input type="password" id="lg-p" autocomplete="current-password">' +
-    '<button class="btn" data-eyetarget="lg-p" title="Lihat sandi" aria-label="Lihat sandi">' + ICONS.eye + '</button></div></div>' +
+    '<button class="btn" data-eyetarget="lg-p" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
     '<div class="msg" id="lg-msg"></div>' +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="lg-go" style="flex:1;justify-content:center">Masuk</button>' +
     '<button class="btn" id="lg-stock">UI asli</button></div>' +
@@ -5418,15 +5418,15 @@ function viewLogin(root, info, loginSrc) {
   });
   async function go() {
     var u = $('#lg-u').value.trim(), p = $('#lg-p').value, m = $('#lg-msg');
-    if (!u || !p) { m.className = 'msg err'; m.textContent = 'Isi nama dan sandi.'; return; }
-    m.className = 'msg'; m.textContent = 'Menghubungi router…';
+    if (!u || !p) { m.className = 'msg err'; m.textContent = 'Enter a name and password.'; return; }
+    m.className = 'msg'; m.textContent = 'Contacting router…';
     $('#lg-go').disabled = true;
     try {
       var token = (loginSrc && parseRandCnt(loginSrc)) || await fetchToken();
       if (!token) throw new Error('no token');
       realLogin(u, p, token);
     } catch (e) {
-      m.className = 'msg err'; m.textContent = 'Router tidak menjawab. Cek koneksi lalu coba lagi.';
+      m.className = 'msg err'; m.textContent = 'The router did not respond. Check the connection and try again.';
       $('#lg-go').disabled = false;
     }
   }
@@ -5736,7 +5736,7 @@ async function boot(rel) {
   booting = true;
   try {
     var root = $('#hgkonsol');
-    viewLoading(root, rel ? 'ulang sesi' : 'sesi');
+    viewLoading(root, rel ? 'resume session' : 'sesi');
     try {
       await loadDevices();
       await loadWan();
@@ -5749,7 +5749,7 @@ async function boot(rel) {
         viewLogin(root, info, src);
         return;
       }
-      viewFatal(root, 'Router tidak menjawab', 'Cek kabel atau WiFi ke router, lalu coba lagi.');
+      viewFatal(root, 'Router not responding', 'Check the cable or WiFi to the router, then try again.');
       return;
     }
     S.updated = now();
@@ -5780,11 +5780,11 @@ function checkWanNotif() {
 }
 function onNotifToggle() {
   var msg = document.getElementById('notif-msg');
-  if (typeof Notification === 'undefined') { if (msg) { msg.className = 'msg err'; msg.textContent = 'Browser tidak mendukung notifikasi.'; } return; }
+  if (typeof Notification === 'undefined') { if (msg) { msg.className = 'msg err'; msg.textContent = 'The browser does not support notifications.'; } return; }
   if (notifOn()) { try { localStorage.setItem(NOTIF_KEY, '0'); } catch (e) {} render(); return; }
   Notification.requestPermission().then(function (p) {
     if (p === 'granted') { try { localStorage.setItem(NOTIF_KEY, '1'); } catch (e) {} lastWanStatus = (inet() || {}).status || null; render(); }
-    else { var m = document.getElementById('notif-msg'); if (m) { m.className = 'msg err'; m.textContent = 'Izin notifikasi ditolak browser.'; } }
+    else { var m = document.getElementById('notif-msg'); if (m) { m.className = 'msg err'; m.textContent = 'The browser denied notification permission.'; } }
   });
 }
 var paletteOpen = false, paletteSel = 0, paletteFiltered = [];
@@ -5807,7 +5807,7 @@ function paletteRender(q) {
   if (!list) return;
   list.innerHTML = paletteFiltered.length ? paletteFiltered.map(function (it, i) {
     return '<button class="pal-item' + (i === paletteSel ? ' sel' : '') + '" type="button" data-pi="' + i + '">' + esc(it.label) + '</button>';
-  }).join('') : '<div class="pal-empty">Tidak ada yang cocok</div>';
+  }).join('') : '<div class="pal-empty">Nothing matches</div>';
   Array.prototype.forEach.call(list.querySelectorAll('[data-pi]'), function (b) {
     b.addEventListener('click', function () { paletteGo(+b.getAttribute('data-pi')); });
   });
@@ -5825,8 +5825,8 @@ function openPalette() {
   paletteOpen = true; paletteSel = 0;
   var ov = document.createElement('div');
   ov.id = 'hgkonsol-palette';
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Lompat ke halaman');
-  ov.innerHTML = '<div class="pal-box"><input class="pal-input" id="pal-input" type="text" placeholder="Lompat ke halaman…" autocomplete="off" spellcheck="false" aria-label="Cari halaman"><div class="pal-list" id="pal-list" role="listbox"></div></div>';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Jump to page');
+  ov.innerHTML = '<div class="pal-box"><input class="pal-input" id="pal-input" type="text" placeholder="Jump to page…" autocomplete="off" spellcheck="false" aria-label="Find page"><div class="pal-list" id="pal-list" role="listbox"></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', function (e) { if (e.target === ov) closePalette(); });
   var inp = document.getElementById('pal-input');
@@ -5852,7 +5852,7 @@ function makePill(doc) {
   if (doc.getElementById(PILL_ID)) return;
   var b = doc.createElement('button');
   b.id = PILL_ID;
-  b.textContent = 'Buka Konsol';
+  b.textContent = 'Open Console';
   b.title = 'Aktifkan Konsol HG8245H5';
   b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483647;background:#35d07f;color:#06281a;border:none;border-radius:99px;padding:12px 20px;font:600 15px sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)';
   b.addEventListener('click', function () {
