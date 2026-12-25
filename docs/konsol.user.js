@@ -120,7 +120,6 @@ var ATTRIBUTIONS = [
   ['zxlawdx/acess_manager', 'https://github.com/zxlawdx/acess_manager', 'Write map for UPnP and others, from capture'],
   ['onlypfachi/hg-router-script', 'https://github.com/onlypfachi/hg-router-script', 'Gotcha RequestFile + MAC filter live'],
   ['NewFuture (blog)', 'https://blog.newfuture.cc', 'Confirmed ONT Authentication endpoint'],
-  ['Tachyon NOC tools', 'https://toolbox.tachyon.net.id/', 'Speedtest + looking glass + blacklist'],
   ['Telecomate (WPS guide)', 'https://telecomate.com/how-to-use-the-wps-function-of-a-huawei-ont', 'WPS in WLAN Basic V300R019'],
   ['hg/Huawei-HG8145V5-reboot', 'https://github.com/hg/Huawei-HG8145V5-reboot', 'set.cgi accoutcfg path + onttoken ontmngt.asp'],
   ['NikwaF/restart-wifi-huawei-EG8245H5', 'https://github.com/NikwaF/restart-wifi-huawei-EG8245H5', 'POST set.cgi accoutcfg EG8245H5'],
@@ -2329,8 +2328,8 @@ function tabDiagnosis() {
       ? '<div class="panel"><div class="state" style="text-align:left"><p class="t">Need a technician?</p><p>Include the WAN status and optical RX above when you report to your ISP. Use the Report button in the Help tab.</p></div></div>'
       : '') + self +
     '<h2 class="sec"><span class="n">c</span> Speed test</h2><div class="panel">' +
-    '<div class="toolbar"><button class="btn primary" id="speed-run">Run speed test</button><button class="btn" id="tach-probe">Probe local server</button></div><div class="msg" id="tach-msg"></div>' +
-    '<p class="dim" style="font-size:12px">Measurement servers: Cloudflare edge / LibreSpeed Tokyo (sponsor A573) / Tachyon when verified. Aggregate results are collected by the provider.</p>' +
+    '<div class="toolbar"><button class="btn primary" id="speed-run">Run speed test</button><button class="btn" id="tach-probe">Check console server</button></div><div class="msg" id="tach-msg"></div>' +
+    '<p class="dim" style="font-size:12px">Measurement server: Cloudflare (speed.cloudflare.com). When the console server is running, it measures from the PC instead.</p>' +
     '<div class="gauge"><svg viewBox="0 0 200 120" width="220" height="132" aria-hidden="true"><path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/><path id="gauge-arc" d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg><div class="gauge-num"><span id="gauge-val">0.0</span><small>Mbps</small></div></div>' +
     '<div class="msg" id="speed-live"></div><div id="speed-res">' + speedResHtml() + '</div><div id="speed-hist">' + histHtml() + '</div></div>' +
     '<h2 class="sec"><span class="n">d</span> Diagnostic log</h2><div class="panel">' +
@@ -3104,7 +3103,7 @@ function bindTab(root) {
   on('acc-pw-save', 'click', onAccPwSave);
   on('loid-eye', 'click', onLoidToggle);
   on('speed-run', 'click', onSpeedRun);
-  on('tach-probe', 'click', probeTachyon);
+  on('tach-probe', 'click', probeServer);
   on('debug-dl', 'click', onDebugLog);
   on('debug-view', 'click', onDebugView);
   on('log-analyze', 'click', onLogAnalyze);
@@ -4756,7 +4755,7 @@ var CRACK_DEFAULTS = ['admintelecom', 'telecomadmin', 'nE7jA%5m', 'admintelecom1
   'support', 'Support', 'support123', 'user', 'user123', 'useradmin', 'operator', 'guest', 'guest123',
   '12345678', '123456789', '87654321', '00000000', '11111111', '88888888', '66666666', '1234567890',
   'qwerty123', 'letmein123', 'welcome123', 'changeme123', 'default123',
-  'nethome', 'Nethome', 'NETHOME', 'nethome123', 'Nethome123', 'NetHome123', 'nethome@123', 'Nethome@123',
+  'superadmin', 'super123', 'admin@123', 'Admin@123', 'P@ssw0rd', 'Passw0rd', 'password1', 'Admin1234',
   'huawei', 'Huawei', 'huawei123', 'Huawei123', 'HG8245H5', 'hg8245h5', 'ont12345', 'gpon1234'];
 var crackJob = null;
 function cfgCliHtml() {
@@ -4876,7 +4875,7 @@ function cfgAnalysisHtml(xml) {
     '<div style="overflow-x:auto;margin-top:8px"><table class="grid"><thead><tr><th>Radio</th><th>SSID</th><th>Password</th></tr></thead><tbody>' + wrows + '</tbody></table></div>' +
     '<p class="dim" style="font-size:12px">' + esc(note) + '</p>' + encHtml + cfgCliHtml();
 }
-var QUICK_DEFAULTS = ['admin', 'adminHW', 'telecomadmin', 'admintelecom', 'support', 'Support', 'root', 'user', 'guest', 'password', 'password123', 'admin123', '12345678', 'nethome123', 'huawei123', 'nE7jA%5m'];
+var QUICK_DEFAULTS = ['admin', 'adminHW', 'telecomadmin', 'admintelecom', 'support', 'Support', 'root', 'user', 'guest', 'password', 'password123', 'admin123', '12345678', 'superadmin', 'huawei123', 'nE7jA%5m'];
 function wpsActive() {
   for (var k in S.wps) { var md = S.wps[k] && S.wps[k].method; if (md && md !== '-' && md !== 'Disabled') return true; }
   return false;
@@ -5064,12 +5063,7 @@ var SPEED = {
   lat: 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/package.json',
   cfDown: ['https://t0.speed.cloudflare.com/__down?bytes=8000000', 'https://t1.speed.cloudflare.com/__down?bytes=8000000', 'https://t2.speed.cloudflare.com/__down?bytes=8000000', 'https://t3.speed.cloudflare.com/__down?bytes=8000000'],
   cfUp: ['https://t0.speed.cloudflare.com/__up', 'https://t1.speed.cloudflare.com/__up'],
-  jsDown: ['https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'],
-  libDown: 'https://librespeed.a573.net/backend/garbage.php?ckSize=5&cors=true',
-  libUp: 'https://librespeed.a573.net/backend/empty.php?cors=true',
-  tachDown: 'https://toolbox.tachyon.net.id/speedtest/downloading',
-  tachUp: 'https://toolbox.tachyon.net.id/speedtest/upload',
-  ooklaLat: 'http://speedtest.tachyon.net.id:8080/speedtest/latency.txt'
+  jsDown: ['https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css']
 };
 var TACH_KEY = 'hgkonsol-speedlocal';
 function speedBust(url) {
@@ -5155,45 +5149,25 @@ async function serverMeasure(kind, secs) {
   if (el) el.textContent = (S.speedPhase || 'Measuring') + '… ' + mbps.toFixed(1) + ' Mbps';
   return mbps;
 }
-async function probeTachyon() {
+async function probeServer() {
   var msg = document.getElementById('tach-msg');
   function say(t, ok) { if (msg) { msg.className = ok === true ? 'msg ok' : ok === false ? 'msg err' : 'msg'; msg.textContent = t; } }
   say('Checking…');
   try {
-    var r = await speedFetch(SPEED.tachDown, { cache: 'no-store', mode: 'cors', credentials: 'omit' }, 8000);
-    if (r.ok) {
-      try {
-        var u = await speedFetch(SPEED.tachUp, { method: 'POST', mode: 'cors', credentials: 'omit', body: new Blob([new Uint8Array(65536)]), cache: 'no-store' }, 8000);
-        if (u.ok) {
-          S.speedLocal = { down: SPEED.tachDown, up: SPEED.tachUp };
-          try { localStorage.setItem(TACH_KEY, JSON.stringify(S.speedLocal)); } catch (e) {}
-          say('Local Tachyon server up. Used as priority.', true);
-          return;
-        }
-      } catch (e) {}
-      say('Local Tachyon server half up (download OK, upload not). Speed test uses Cloudflare.');
-      return;
-    }
-  } catch (e) {}
-  try {
     var srv = await serverProbe();
     if (srv && srv.down && srv.down.ok && srv.up && srv.up.ok) {
-      S.speedLocal = { down: SPEED.tachDown, up: SPEED.tachUp, via: 'server' };
+      S.speedLocal = { via: 'server' };
       try { localStorage.setItem(TACH_KEY, JSON.stringify(S.speedLocal)); } catch (e) {}
-      say('Local server up (measured via the console server; browser CORS is normally blocked).', true);
+      say('Console server ready. It measures from the PC, bypassing browser CORS.', true);
       return;
     }
     if (srv) {
       var dOk = !!(srv.down && srv.down.ok), uOk = !!(srv.up && srv.up.ok);
-      say((dOk || uOk) ? 'Local Tachyon server partly up (download ' + (dOk ? 'OK' : 'not') + ', upload ' + (uOk ? 'OK' : 'not') + '). Speed test uses Cloudflare.' : 'Local Tachyon server is down. That is normal; the speed test still runs via Cloudflare.');
+      say('Console server reached, but Cloudflare is partly blocked from the PC (download ' + (dOk ? 'OK' : 'not') + ', upload ' + (uOk ? 'OK' : 'not') + '). The speed test still runs in the browser via Cloudflare.');
       return;
     }
   } catch (e) { if (e && e.message === 'bridge-old') { say('Console server is outdated. Restart jalan.cmd (Ctrl+C, double-click it again).', false); return; } }
-  try {
-    var o = await speedFetch(SPEED.ooklaLat, { cache: 'no-store', mode: 'cors', credentials: 'omit' }, 8000);
-    if (o && o.ok) { say('Ookla Tachyon server detected, pattern not supported yet.'); return; }
-  } catch (e) {}
-  say('Local Tachyon server unreachable. That is normal; the speed test still runs via Cloudflare.');
+  say('Console server not running. That is fine; the speed test runs in the browser via Cloudflare.');
 }
 async function speedDown(urls, secs, workers, cap) {
   var acc = { bytes: 0, errors: 0 };
@@ -5294,14 +5268,12 @@ async function onSpeedRun() {
     catch (e) { try { var p2 = await speedPing(5); res.net = p2.avg; res.jit = p2.jit; res.pingSrv = 'jsDelivr'; } catch (e2) {} }
     var downs = [];
     if (S.speedLocal && S.speedLocal.via === 'server' && !S.speedStopped) {
-      S.speedPhase = 'Downloading via local Tachyon (server)';
+      S.speedPhase = 'Measuring download via the console server';
       speedLive(S.speedPhase + '…');
       try { res.down = await serverMeasure('down', 6); } catch (e) { res.down = null; }
-      if (res.down != null) res.downSrv = 'local Tachyon (server)';
+      if (res.down != null) res.downSrv = 'console server';
     }
-    if (S.speedLocal && S.speedLocal.via !== 'server') downs.push({ label: 'local Tachyon', urls: [S.speedLocal.down], secs: 6, workers: 4, cap: 60e6 });
     downs.push({ label: 'Cloudflare', urls: SPEED.cfDown, secs: 6, workers: 6, cap: 60e6 });
-    downs.push({ label: 'LibreSpeed Tokyo', urls: [SPEED.libDown], secs: 8, workers: 4, cap: 40e6 });
     downs.push({ label: 'jsDelivr', urls: SPEED.jsDown, secs: 8, workers: 6, cap: 30e6 });
     for (var di = 0; di < downs.length && !S.speedStopped && res.down == null; di++) {
       S.speedPhase = 'Downloading via ' + downs[di].label;
@@ -5311,14 +5283,12 @@ async function onSpeedRun() {
     }
     var ups = [];
     if (S.speedLocal && S.speedLocal.via === 'server' && !S.speedStopped) {
-      S.speedPhase = 'Uploading via local Tachyon (server)';
+      S.speedPhase = 'Measuring upload via the console server';
       speedLive(S.speedPhase + '…');
       try { res.up = await serverMeasure('up', 5); } catch (e) { res.up = null; }
-      if (res.up != null) res.upSrv = 'local Tachyon (server)';
+      if (res.up != null) res.upSrv = 'console server';
     }
-    if (S.speedLocal && S.speedLocal.via !== 'server') ups.push({ label: 'local Tachyon', url: S.speedLocal.up, secs: 5, workers: 3, cap: 20e6 });
     ups.push({ label: 'Cloudflare', url: SPEED.cfUp[0], secs: 5, workers: 4, cap: 20e6 });
-    ups.push({ label: 'LibreSpeed Tokyo', url: SPEED.libUp, secs: 6, workers: 3, cap: 15e6 });
     for (var ui = 0; ui < ups.length && !S.speedStopped && res.up == null; ui++) {
       S.speedPhase = 'Uploading via ' + ups[ui].label;
       speedLive(S.speedPhase + '…');

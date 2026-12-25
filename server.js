@@ -68,9 +68,8 @@ function telnetRun(cmd, password, host) {
   });
 }
 
-const TACH_DOWN = 'https://toolbox.tachyon.net.id/speedtest/downloading';
-const TACH_UP = 'https://toolbox.tachyon.net.id/speedtest/upload';
-const OOKLA_LAT = 'http://speedtest.tachyon.net.id:8080/speedtest/latency.txt';
+const CF_DOWN = 'https://speed.cloudflare.com/__down?bytes=';
+const CF_UP = 'https://speed.cloudflare.com/__up';
 async function speedCheck(url, init, ms) {
   try {
     const r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms || 8000) });
@@ -79,16 +78,15 @@ async function speedCheck(url, init, ms) {
   } catch (e) { return { ok: false, status: 0, cors: false }; }
 }
 async function speedProbe() {
-  const down = await speedCheck(TACH_DOWN + '?probe=' + Date.now(), { cache: 'no-store' });
-  const up = await speedCheck(TACH_UP, { method: 'POST', body: Buffer.alloc(65536) });
-  const ookla = await speedCheck(OOKLA_LAT, {});
-  return { ok: true, down, up, ookla };
+  const down = await speedCheck(CF_DOWN + '10000000&probe=' + Date.now(), { cache: 'no-store' });
+  const up = await speedCheck(CF_UP, { method: 'POST', body: Buffer.alloc(65536) });
+  return { ok: true, down, up };
 }
 async function speedDown(secs) {
   const t0 = Date.now(), end = t0 + secs * 1000;
   let bytes = 0;
   while (Date.now() < end && bytes < 120e6) {
-    const r = await fetch(TACH_DOWN + '?x=' + Date.now() + Math.random(), { signal: AbortSignal.timeout(15000) });
+    const r = await fetch(CF_DOWN + '10000000&x=' + Date.now() + Math.random(), { signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error('http');
     bytes += (await r.arrayBuffer()).byteLength;
   }
@@ -99,7 +97,7 @@ async function speedUp(secs) {
   let bytes = 0;
   const chunk = Buffer.alloc(256 * 1024);
   while (Date.now() < end && bytes < 40e6) {
-    const r = await fetch(TACH_UP, { method: 'POST', body: chunk, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(CF_UP, { method: 'POST', body: chunk, signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error('http');
     await r.text();
     bytes += chunk.length;
