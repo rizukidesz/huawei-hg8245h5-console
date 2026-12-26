@@ -63,8 +63,11 @@ light and dark themes, a command palette, optical-signal history, and a config l
 
 ## Security and disclaimer
 
-- Credentials and data only flow between the browser, the router, and (when used) a
-  local server on your own PC. There is no cloud server.
+- Credentials and router data stay between the browser, the router, and (when used) a
+  local server on your own PC.
+- The speed test does reach the internet, and only when you start it. It measures
+  against Cloudflare (`speed.cloudflare.com`), with jsDelivr as a fallback. They see
+  your public IP, but no router data is sent.
 - This is a router admin tool. Use it only on hardware you own. A wrong setting can
   drop your internet or lock the router.
 - Decrypted config output contains plaintext passwords. Do not share it in chats or
