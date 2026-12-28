@@ -9,6 +9,8 @@ All notable changes to this project. Dates are release dates (UTC+7).
 - Loader version anti-rollback: verified code older than the last run is
   rejected with a reinstall card.
 - `CHANGELOG.md` and `CONTRIBUTING.md`; roadmap in the README.
+- LAN opt-in: server binds loopback by default, `run-lan.cmd` (`LAN=1`) enables
+  WiFi access; Telnet bridge locks 10 minutes after 5 wrong passwords.
 
 ### Fixed
 

@@ -7,6 +7,7 @@ const net = require('net');
 const path = require('path');
 const ROOT = __dirname;
 const PORT = 18745;
+const BIND = process.env.LAN === '1' ? '0.0.0.0' : '127.0.0.1';
 const ROUTER = process.env.ROUTER || '192.168.100.1';
 function isPrivateHost(h){
   h = String(h || '').toLowerCase();
@@ -85,7 +86,8 @@ function telnetRun(cmd, password, host) {
 
 const CF_DOWN = 'https://speed.cloudflare.com/__down?bytes=';
 const CF_UP = 'https://speed.cloudflare.com/__up';
-let telnetBusy = false, speedBusy = false, authFails = 0;
+let telnetBusy = false, speedBusy = false, authFails = 0, authLockedUntil = 0;
+const AUTH_MAX_FAILS = 5, AUTH_LOCK_MS = 10 * 60 * 1000;
 async function speedCheck(url, init, ms) {
   try {
     const r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms || 8000) });
@@ -195,6 +197,8 @@ const server = http.createServer((req, res) => {
     if (ct !== 'application/json') { res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'content-type rejected' })); return; }
   }
   if (req.method === 'POST' && p === '/telnet') {
+    if (authLockedUntil && Date.now() >= authLockedUntil) { authFails = 0; authLockedUntil = 0; }
+    if (Date.now() < authLockedUntil) { res.writeHead(429, headers); res.end(JSON.stringify({ ok: false, error: 'Too many wrong passwords. Try again in 10 minutes.' })); return; }
     if (telnetBusy) { res.writeHead(429, headers); res.end(JSON.stringify({ ok: false, error: 'bridge busy, retry shortly' })); return; }
     telnetBusy = true;
     let body = '', tooBig = false, ended = false;
@@ -221,7 +225,15 @@ const server = http.createServer((req, res) => {
         if (!r.ok && r.error === 'wrong root password') {
           authFails++;
           console.log('telnet auth failed x' + authFails);
+          if (authFails >= AUTH_MAX_FAILS) {
+            authLockedUntil = Date.now() + AUTH_LOCK_MS;
+            res.writeHead(429, Object.assign({ 'Content-Type': 'application/json' }, headers));
+            res.end(JSON.stringify({ ok: false, error: 'Too many wrong passwords. Try again in 10 minutes.' }));
+            return;
+          }
           await new Promise((rd) => setTimeout(rd, 2000));
+        } else if (r.ok) {
+          authFails = 0;
         }
         res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, headers));
         res.end(JSON.stringify(r));
@@ -248,14 +260,14 @@ server.on('error', (e) => {
   else console.error('Server failed: ' + (e && e.message ? e.message : e));
   process.exit(1);
 });
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('Console server running (Ctrl+C to stop). Phone must be on the same WiFi as the PC:');
+server.listen(PORT, BIND, () => {
+  console.log('Console server running (Ctrl+C to stop)' + (BIND === '127.0.0.1' ? ', loopback only. For phone access use run-lan.cmd.' : '. Phone must be on the same WiFi as the PC:'));
   try {
     const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'console.user.js'))).digest('hex');
     console.log('  Loader PIN (userscript SHA-256): ' + h);
   } catch (e) {}
   console.log('  This PC : http://127.0.0.1:' + PORT);
-  try {
+  if (BIND !== '127.0.0.1') try {
     const nets = require('os').networkInterfaces();
     Object.keys(nets).forEach(n => nets[n].forEach(a => {
       if (a.family === 'IPv4' && !a.internal) console.log('  LAN (' + n + '): http://' + a.address + ':' + PORT);

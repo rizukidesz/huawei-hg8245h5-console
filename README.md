@@ -87,7 +87,9 @@ add your own `@match` in the userscript manager.
 **Bridge (Telnet, speed test, phone):**
 
 1. Double-click `run.cmd` (Node 18+ required, once per boot). Keep its window open
-   while you use the console.
+   while you use the console. For phone access over WiFi use `run-lan.cmd`
+   instead (it binds the server to the LAN; anyone on your WiFi can then fetch
+   the console code and run the speed test).
 2. Install the loader from the running server instead of the console directly:
    - This PC: open `http://127.0.0.1:18745/loader.user.js` in the browser and
      let the userscript manager install it.
@@ -133,7 +135,8 @@ you to reinstall the loader from the server URL.
   and one call at a time. It cannot change router settings.
 - The server only talks to private router addresses. A public host in a request
   falls back to the default router address.
-- The server binds to all local interfaces so phones can reach it. Anyone on
+- The server binds to loopback by default; `run-lan.cmd` (`LAN=1`) binds it to
+  all local interfaces so phones can reach it. Anyone on
   your LAN can fetch the console code and run the speed test. The Telnet bridge
   still needs your root password on every call, and the console never stores
   that password.
