@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name        HG8245H5 Console
 // @namespace   rizki.hg8245h5
-// @version     1.28.0
+// @version     2.0.0
 // @description Modern dashboard for the Huawei HG8245H5 router: status, WiFi, diagnostics + speed test, advanced, network, system, help. Data straight from the router, no external server.
 // @match       http://192.168.100.1/*
 // @match       https://192.168.100.1/*
 // @match       http://192.168.18.1/*
 // @match       https://192.168.18.1/*
-// @updateURL   https://rizukidesz.github.io/huawei-hg8245h5-console/konsol.user.js
-// @downloadURL https://rizukidesz.github.io/huawei-hg8245h5-console/konsol.user.js
+// @updateURL   https://rizukidesz.github.io/huawei-hg8245h5-console/console.user.js
+// @downloadURL https://rizukidesz.github.io/huawei-hg8245h5-console/console.user.js
 // @grant       none
 // @noframes
 // @run-at      document-start
@@ -75,22 +75,22 @@ var CFG_ACTION = 'InternetGatewayDevice.X_HW_DEBUG.WLANConfigAction';
 var WIFI_COVER_NODE = 'InternetGatewayDevice.X_HW_DEBUG.AMP.WifiCoverSetWlanBasic';
 var DHCPSTATIC_NODE = 'InternetGatewayDevice.LANDevice.1.LANHostConfigManagement.DHCPStaticAddress';
 var VOICE_NODE = 'InternetGatewayDevice.Services.VoiceService.1';
-var OFF_KEY = 'hgkonsol';
+var OFF_KEY = 'hgconsole';
 var OFF_VAL = 'off2';
 var RELOAD_MS = 60000;
-var KONSOL_VER = '1.28.0';
+var CONSOLE_VER = '2.0.0';
 var ROUTER_HOST = (typeof location !== 'undefined' && location.host) ? location.host : '192.168.100.1';
 var WAN_SRC = null;
-var TABS = [['ringkasan', 'Overview'], ['wifi', 'WiFi'], ['diagnosis', 'Diagnostics'], ['lanjut', 'Advanced'], ['jaringan', 'Network'], ['sistem', 'System'], ['super', 'Super-admin'], ['bantuan', 'Help']];
+var TABS = [['overview', 'Overview'], ['wifi', 'WiFi'], ['diagnostics', 'Diagnostics'], ['advanced', 'Advanced'], ['network', 'Network'], ['system', 'System'], ['super', 'Super-admin'], ['help', 'Help']];
 // EACH SUBS ORDER MUST MATCH THE H2 ORDER IN THE RELATED TAB HTML
 var SUBS = {
   wifi: [['radio', 'Radio'], ['stats', 'Stats'], ['sta', 'STA'], ['nap', 'Nearby APs']],
-  diagnosis: [['koneksi', 'Connection'], ['self', 'Self-test'], ['speed', 'Speed'], ['log', 'Log'], ['oc', 'One-Click']],
-  lanjut: [['mac', 'MAC'], ['dhcp', 'DHCP'], ['sewa', 'Lease'], ['dmz', 'DMZ'], ['info', 'Info'], ['fast', 'Fast']],
-  jaringan: [['dns', 'DNS'], ['dhcp', 'DHCP'], ['host', 'Static DNS'], ['pm', 'Port map'], ['fw', 'Firewall'], ['wa', 'WLAN adv'], ['pc', 'Parental'], ['ddns', 'DDNS'], ['upnp', 'UPnP'], ['oa', 'ONT auth'], ['prof', 'Profiles'], ['acl', 'Access']],
-  sistem: [['dev', 'Devices'], ['wan', 'WAN'], ['optic', 'Optics'], ['prov', 'Provision'], ['voip', 'VoIP'], ['eth', 'Ethernet'], ['hn', 'HomeNet'], ['waktu', 'Time'], ['arp', 'ARP'], ['akun', 'Accounts'], ['fw', 'Firmware'], ['cfg', 'Config']],
-  bantuan: [['isp', 'ISP'], ['sup', 'Support'], ['lab', 'Lab'], ['ahli', 'Expert'], ['attr', 'Attribution'], ['tentang', 'About']],
-  super: [['cli', 'WAP CLI'], ['sinyal', 'WiFi Signal']]
+  diagnostics: [['conn', 'Connection'], ['self', 'Self-test'], ['speed', 'Speed'], ['log', 'Log'], ['oc', 'One-Click']],
+  advanced: [['mac', 'MAC'], ['dhcp', 'DHCP'], ['lease', 'Lease'], ['dmz', 'DMZ'], ['info', 'Info'], ['fast', 'Fast']],
+  network: [['dns', 'DNS'], ['dhcp', 'DHCP'], ['host', 'Static DNS'], ['pm', 'Port map'], ['fw', 'Firewall'], ['wa', 'WLAN adv'], ['pc', 'Parental'], ['ddns', 'DDNS'], ['upnp', 'UPnP'], ['oa', 'ONT auth'], ['prof', 'Profiles'], ['acl', 'Access']],
+  system: [['dev', 'Devices'], ['wan', 'WAN'], ['optic', 'Optics'], ['prov', 'Provision'], ['voip', 'VoIP'], ['eth', 'Ethernet'], ['hn', 'HomeNet'], ['time', 'Time'], ['arp', 'ARP'], ['accounts', 'Accounts'], ['fw', 'Firmware'], ['cfg', 'Config']],
+  help: [['isp', 'ISP'], ['sup', 'Support'], ['lab', 'Lab'], ['expert', 'Expert'], ['attr', 'Attribution'], ['about', 'About']],
+  super: [['cli', 'WAP CLI'], ['signal', 'WiFi Signal']]
 };
 var DNS_PRESETS = [['AdGuard (ad blocker)', '94.140.14.14', '94.140.15.15'], ['NextDNS (ad blocker)', '45.90.28.0', '45.90.30.0'], ['Cloudflare Secure', '1.1.1.2', '1.0.0.2'], ['Quad9 (malware block)', '9.9.9.9', '149.112.112.112'], ['Google', '8.8.8.8', '8.8.4.4']];
 var DDNS_PROVIDERS = ['dyndns', 'dyndns-static', 'dyndns-custom', 'qdns', 'qdns-static', 'gnudip', 'gnudip.http', 'no-ip', 'dtdns', 'easydns', 'other', 'ORAY'];
@@ -1363,7 +1363,7 @@ async function doLogout() {
   } catch (e) { token = ''; }
   var ok = false;
   try {
-    var r = await fetch('/logout.cgi?RequestFile=html/logout.html', {
+    var r = await fetchT('/logout.cgi?RequestFile=html/logout.html', {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'x.X_HW_Token=' + encodeURIComponent(token)
@@ -1373,7 +1373,7 @@ async function doLogout() {
   if (ok) { location.href = '/'; return; }
   clearInterval(reloadTimer);
   clearInterval(availTimer);
-  var root = document.getElementById('hgkonsol');
+  var root = document.getElementById('hgconsole');
   if (!root) { location.href = '/'; return; }
   root.innerHTML = '<div class="panel"><div class="state"><p class="t">Logout may have failed</p><p>The router did not respond. Close the browser on a shared computer.</p><button class="btn primary" id="logout-goto">Open the router page</button></div></div>';
   var g = document.getElementById('logout-goto');
@@ -1435,7 +1435,7 @@ async function sendReboot() {
       : 'x=' + RESET_NODE;
     var resp;
     try {
-      resp = await fetch('/set.cgi?' + q + '&RequestFile=' + page, {
+      resp = await fetchT('/set.cgi?' + q + '&RequestFile=' + page, {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'x.X_HW_Token=' + encodeURIComponent(token)
@@ -1500,7 +1500,7 @@ async function fetchConfigText() {
   try { token = await pageToken(CFGFILE_PAGE); }
   catch (e) { rethrowExpired(e); }
   if (!token) throw new Error('no token');
-  var resp = await fetch('/cfgfiledown.cgi?&RequestFile=' + CFGFILE_PAGE, {
+  var resp = await fetchT('/cfgfiledown.cgi?&RequestFile=' + CFGFILE_PAGE, {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'x.X_HW_Token=' + encodeURIComponent(token)
@@ -1531,9 +1531,9 @@ async function onRevealPsk(i, link) {
     msg = document.getElementById('msg' + i) || msg;
     if (pw) {
       r.password = pw; r.masked = false;
-      var inp = document.querySelector('#hgkonsol input[data-f="password"][data-i="' + i + '"]');
-      if (inp) { inp.value = pw; inp.type = 'text'; inp.placeholder = ''; setTimeout(function () { try { inp.type = 'password'; } catch (e2) {} var e3 = document.querySelector('#hgkonsol [data-eye="' + i + '"]'); if (e3) { e3.classList.remove('icon-on'); e3.setAttribute('aria-pressed', 'false'); e3.innerHTML = ICONS.eye; } }, 15000); }
-      var eye = document.querySelector('#hgkonsol [data-eye="' + i + '"]');
+      var inp = document.querySelector('#hgconsole input[data-f="password"][data-i="' + i + '"]');
+      if (inp) { inp.value = pw; inp.type = 'text'; inp.placeholder = ''; setTimeout(function () { try { inp.type = 'password'; } catch (e2) {} var e3 = document.querySelector('#hgconsole [data-eye="' + i + '"]'); if (e3) { e3.classList.remove('icon-on'); e3.setAttribute('aria-pressed', 'false'); e3.innerHTML = ICONS.eye; } }, 15000); }
+      var eye = document.querySelector('#hgconsole [data-eye="' + i + '"]');
       if (eye) { eye.classList.add('icon-on'); eye.setAttribute('aria-pressed', 'true'); eye.innerHTML = ICONS.eyeOff; }
       link.parentElement.textContent = 'The real password is visible from the config.';
       msg.className = 'msg ok'; msg.textContent = 'Password found in config.';
@@ -1565,7 +1565,7 @@ async function downloadStaLog() {
   try { token = await pageToken(WLANINFO_PAGE); }
   catch (e) { rethrowExpired(e); }
   if (!token) throw new Error('no token');
-  var resp = await fetch('/html/amp/wlaninfo/staeventlog.cgi?FileType=wifilog&RequestFile=' + WLANINFO_PAGE, {
+  var resp = await fetchT('/html/amp/wlaninfo/staeventlog.cgi?FileType=wifilog&RequestFile=' + WLANINFO_PAGE, {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'logtype=opt&x.X_HW_Token=' + encodeURIComponent(token)
@@ -1581,11 +1581,11 @@ async function downloadStaLog() {
   a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-var DNS_ORIG_KEY = 'hgkonsol-dns-orig';
-var LABELS_KEY = 'hgkonsol-devlabels';
+var DNS_ORIG_KEY = 'hgconsole-dns-orig';
+var LABELS_KEY = 'hgconsole-devlabels';
 function devLabels() { return loadJSON(LABELS_KEY, {}) || {}; }
 function devLabel(mac) { return devLabels()[(mac || '').toUpperCase()] || ''; }
-var PROFILES_KEY = 'hgkonsol-profiles';
+var PROFILES_KEY = 'hgconsole-profiles';
 function loadJSON(k, fb) {
   try {
     var v = localStorage.getItem(k);
@@ -1709,7 +1709,7 @@ async function addDdns(wanDomain, vals) {
     + '&domainname=' + encodeURIComponent(vals.domain)
     + '&protocol=GNUDip.http'
     + '&serveraddr=' + encodeURIComponent(vals.host);
-  var resp = await fetch('/' + q, { credentials: 'same-origin', cache: 'no-store' });
+  var resp = await fetchT('/' + q, { credentials: 'same-origin', cache: 'no-store' });
   var text = await resp.text();
   if (looksLoggedOut(resp, text)) throw new SessionExpired();
   if (!resp.ok) return { ok: false, code: 'http-' + resp.status, raw: text.slice(0, 120) };
@@ -1791,7 +1791,7 @@ var ICONS = {
   auto: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
   search: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>'
 };
-var THEME_KEY = 'hgkonsol-theme';
+var THEME_KEY = 'hgconsole-theme';
 function sysTheme() { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'; }
 function themePref() { try { var p = localStorage.getItem(THEME_KEY); return (p === 'light' || p === 'dark' || p === 'auto') ? p : 'auto'; } catch (e) { return 'auto'; } }
 function applyThemePref(p) { document.documentElement.setAttribute('data-theme', p === 'auto' ? sysTheme() : (p === 'light' ? 'light' : 'dark')); }
@@ -1815,7 +1815,7 @@ var CSS = [
   'select,label.check,input[type=checkbox],input[type=radio]{cursor:pointer}',
   ':focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}',
   '.linkbtn{background:none;border:none;color:var(--acc);font:inherit;padding:0;text-decoration:underline;cursor:pointer;min-height:0}',
-  '#hgkonsol{text-align:left}',
+  '#hgconsole{text-align:left}',
   '.shell{display:flex;min-height:100vh;align-items:stretch}',
   '.side{width:248px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px}',
   '.main{flex:1;min-width:0}',
@@ -1928,7 +1928,7 @@ var CSS = [
   '.progress .bar{height:100%;background:var(--acc);width:0%;transition:width .2s}',
   '@media(max-width:900px){.shell{flex-direction:column;align-items:stretch}.side{width:auto;height:auto;position:static;border-right:none;border-bottom:1px solid var(--line);padding:12px}.s-brand{border-bottom:none;margin-bottom:0;padding-bottom:8px}.s-nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.s-nav>div{display:contents}.s-group{display:none}.nav-btn{white-space:nowrap;border-radius:var(--r2)}.s-subs{display:none}.s-actions{flex-direction:row;flex-wrap:wrap}.s-actions .btn{width:auto}.wrap{padding:18px 15px 44px}.toolbar.subnav{display:flex}}',
   '@media(max-width:760px){.wifi-grid{grid-template-columns:1fr}.sys-grid{grid-template-columns:1fr}.search{margin-left:0;width:100%}table.grid thead{display:none}table.grid tr{display:block;border:1px solid var(--line);border-radius:var(--r2);margin-bottom:10px;padding:6px 4px}table.grid tbody tr:hover{background:transparent}table.grid td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line)}table.grid td:last-child{border-bottom:none}table.grid td::before{content:attr(data-h);color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.btn.small{min-height:44px}}',
-  '#hgkonsol-palette{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}',
+  '#hgconsole-palette{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}',
   '.pal-box{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;max-height:70vh;display:flex;flex-direction:column}',
   '.pal-input{border:none;border-bottom:1px solid var(--line);background:var(--panel);color:var(--txt);padding:14px 16px;font-size:16px;outline:none}',
   '.pal-list{overflow-y:auto}',
@@ -2001,7 +2001,7 @@ function checkLanIp(ip) {
 }
 
 var S = {
-  tab: 'ringkasan', loaded: {},
+  tab: 'overview', loaded: {},
   devices: [], stats: {}, radios: [], wan: [], wanStats: null,
   sys: null, optic: null, eth: [], wlaninfo: null,
   mac: { list: [], whitelist: false }, dhcpStatic: [], dhcpLeases: [], dmz: [],
@@ -2028,7 +2028,7 @@ function snapTab(t) {
     var ae = document.activeElement;
     d._focus = ae && ae.id ? ae.id : null;
   } catch (e) { d._focus = null; }
-  Array.prototype.forEach.call(document.querySelectorAll('#hgkonsol [data-f]'), function (el) {
+  Array.prototype.forEach.call(document.querySelectorAll('#hgconsole [data-f]'), function (el) {
     var key = (el.getAttribute('data-dom') || el.getAttribute('data-i')) + ':' + el.getAttribute('data-f');
     d[key] = el.type === 'checkbox' ? el.checked : el.value;
   });
@@ -2045,7 +2045,7 @@ function restoreTab(t) {
   var k = draftKey(t);
   var d = drafts[k];
   if (!d) return;
-  Array.prototype.forEach.call(document.querySelectorAll('#hgkonsol [data-f]'), function (el) {
+  Array.prototype.forEach.call(document.querySelectorAll('#hgconsole [data-f]'), function (el) {
     var key = (el.getAttribute('data-dom') || el.getAttribute('data-i')) + ':' + el.getAttribute('data-f');
     if (!(key in d)) return;
     if (el.type === 'checkbox') el.checked = !!d[key]; else el.value = d[key];
@@ -2056,7 +2056,7 @@ function restoreTab(t) {
       if (el.type === 'checkbox') el.checked = !!d[id]; else el.value = d[id];
     }
   });
-  var q = document.querySelector('#hgkonsol #q');
+  var q = document.querySelector('#hgconsole #q');
   if (q && d.qRaw) q.value = d.qRaw;
   if (d._focus) { var f = document.getElementById(d._focus); if (f) f.focus(); }
   if (t !== 'wifi') delete drafts[k];
@@ -2137,7 +2137,7 @@ function onDevLabelEdit(btn) {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } });
   inp.addEventListener('blur', function () { finish(true); });
 }
-function tabRingkasan() {
+function tabOverview() {
   return (S.role && S.role.type !== '0' ? '<div class="warnbox">Signed in as ' + esc(S.role.user) + ' (limited). Needs Support: ' + ADMIN_GATED.join(', ') + '.</div>' : '') + stripHtml() +
     '<h2 class="sec"><span class="n">01</span>' + ICONS.wifi + ' Devices (' + S.devices.length + ')</h2>' +
     '<div class="panel"><div class="toolbar" role="group" aria-label="Device filter">' +
@@ -2353,7 +2353,7 @@ function diagChecks() {
   }
   return out;
 }
-function tabDiagnosis() {
+function tabDiagnostics() {
   var rawChecks = diagChecks();
   var hasBad = rawChecks.some(function (c) { return c[0] === 'bad'; });
   var checks = rawChecks.map(function (c) {
@@ -2370,7 +2370,7 @@ function tabDiagnosis() {
     self = '<h2 class="sec"><span class="n">b</span> Device self-test</h2>' +
       emptyState('Self-test not read', 'This firmware returns no self-test result.');
   }
-  return '<h2 class="sec"><span class="n">a</span>' + ICONS.pulse + ' Connection diagnosis</h2>' +
+  return '<h2 class="sec"><span class="n">a</span>' + ICONS.pulse + ' Connection diagnostics</h2>' +
     '<div class="panel">' + checks + '<div class="toolbar" style="margin-top:12px"><button class="btn" id="notif-toggle">' + (notifOn() ? 'Turn off outage alerts' : 'Turn on outage alerts') + '</button></div><p class="dim" style="font-size:12px;margin:4px 0 0">Notify via the browser when the internet drops or the optical signal weakens, while the tab is open.</p><div class="msg" id="notif-msg"></div></div>' +
     (hasBad
       ? '<div class="panel"><div class="state" style="text-align:left"><p class="t">Need a technician?</p><p>Include the WAN status and optical RX above when you report to your ISP. Use the Report button in the Help tab.</p></div></div>'
@@ -2391,7 +2391,7 @@ function tabDiagnosis() {
     '<p>The stock diagnostics button (it disrupts data while running) is only in the stock UI.</p>' +
     stockLink('index.asp', 'Open stock One-Click Diagnosis') + '</div></div>';
 }
-function tabLanjut() {
+function tabAdvanced() {
   var macRows = S.mac.list.map(function (e) {
     return '<tr><td data-h="MAC" class="mono">' + esc(e.mac) + '</td>' +
       '<td data-h="Name">' + esc(e.alias || '-') + '</td>' +
@@ -2467,7 +2467,7 @@ function wanCard(w) {
     ' <span class="pill ' + cls + '">' + esc(w.status) + '</span></h3>' +
     '<div class="band mono dim">' + esc(w.type) + ' · ' + esc(w.service) + '</div>' + kvHtml(rows) + '</div>';
 }
-function tabJaringan() {
+function tabNetwork() {
   var out = '';
   var d = S.dhcpSrvFull;
   var orig = loadJSON(DNS_ORIG_KEY, null);
@@ -2619,7 +2619,7 @@ function tabJaringan() {
       : '<div class="state"><p class="t">Not read</p><p>The access page was not returned (needs Support?).</p></div>') + '</div>';
   return out;
 }
-function tabSistem() {
+function tabSystem() {
   var out = '';
   out += '<h2 class="sec"><span class="n">1</span> Devices</h2>';
   out += S.sys ? '<div class="panel">' + kvHtml([
@@ -2745,8 +2745,8 @@ function tabSistem() {
     '<h3 style="font-size:14px;margin:16px 0 6px">Prepare account password' + (S.role ? ' ' + esc(S.role.user) : '') + '</h3>' +
     '<div class="warnbox">The console validates the new password and copies it. Direct submission is disabled on purpose: how this firmware encodes the password (possibly base64 like login) and the account node are unverified, and a wrong value can lock the router until a factory reset. Finish it in the stock UI below, the path known to be safe.</div>' +
     '<div class="formline"><div class="field"><label for="acc-old">Old password</label><div class="pw-wrap"><input type="password" id="acc-old" autocomplete="off"><button class="btn" data-eyetarget="acc-old" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div></div>' +
-    '<div class="formline"><div class="field"><label for="acc-new">New password</label><div class="pw-wrap"><input type="password" id="acc-new" autocomplete="new-password" name="hgkonsol-acc-new"><button class="btn" data-eyetarget="acc-new" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
-    '<div class="field"><label for="acc-new2">Confirm new password</label><input type="password" id="acc-new2" autocomplete="new-password" name="hgkonsol-acc-new2"></div>' +
+    '<div class="formline"><div class="field"><label for="acc-new">New password</label><div class="pw-wrap"><input type="password" id="acc-new" autocomplete="new-password" name="hgconsole-acc-new"><button class="btn" data-eyetarget="acc-new" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
+    '<div class="field"><label for="acc-new2">Confirm new password</label><input type="password" id="acc-new2" autocomplete="new-password" name="hgconsole-acc-new2"></div>' +
     '<button class="btn primary" id="acc-pw-save">Validate and copy</button></div><div class="msg" id="acc-pw-msg"></div>' +
     '<p class="dim" style="font-size:12px;margin-top:10px">Or via the stock UI:</p>' +
     stockLink(USERS_PAGE, 'Open account management') + '</div>';
@@ -2765,7 +2765,7 @@ function tabSistem() {
     '<div class="formline"><input type="file" id="cfg-file" accept=".xml,.cfg,.bin,text/xml,application/octet-stream"><button class="btn" id="cfg-an">Analyze</button><button class="btn primary" id="cfg-live">Audit from router</button></div><div class="msg" id="cfg-an-msg"></div>' +
     '<div id="cfg-an-out"></div>' +
     '<div id="cfg-patchrow" style="display:none"><div class="formline"><div class="field"><label for="cfg-target">Target account</label><input id="cfg-target" type="text" autocomplete="off" spellcheck="false" value="telecomadmin" placeholder="telecomadmin / Support / Admin"></div>' +
-    '<div class="field"><label for="cfg-newpass">New password for target account</label><div class="pw-wrap"><input id="cfg-newpass" type="password" autocomplete="new-password" name="hgkonsol-cfg-newpass" spellcheck="false" placeholder="min 4, letters/numbers/!@#$_.+-"><button class="btn" data-eyetarget="cfg-newpass" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
+    '<div class="field"><label for="cfg-newpass">New password for target account</label><div class="pw-wrap"><input id="cfg-newpass" type="password" autocomplete="new-password" name="hgconsole-cfg-newpass" spellcheck="false" placeholder="min 4, letters/numbers/!@#$_.+-"><button class="btn" data-eyetarget="cfg-newpass" title="Show password" aria-label="Show password">' + ICONS.eye + '</button></div></div>' +
     '<button class="btn primary" id="cfg-patch">Build patched + download</button></div><div class="msg" id="cfg-patch-msg"></div></div>' +
     '<div id="cfg-uprow" style="display:none"><div class="warnbox">Upload restarts the router. A wrong file bricks it. You must have an original config backup.</div>' +
     '<div id="cfg-crackrow" style="display:none;margin-top:10px"><p class="dim" id="cfg-crack-tgt" style="margin:0 0 4px"></p>' +
@@ -2810,7 +2810,7 @@ async function loadPubIp() {
   S.pubip = info;
   if (el) el.innerHTML = 'Public <b>' + esc(info.ip) + '</b>' + (info.org ? ' <span class="dim">' + esc(info.org) + '</span>' : '');
 }
-function tabBantuan() {
+function tabHelp() {
   var ispHtml = '<h2 class="sec"><span class="n">a</span> Report to ISP</h2><div class="panel">' +
     '<p class="dim" style="margin:0 0 8px">Collect key info from the console and send it to your ISP when something breaks.</p>' +
     '<h3 style="font-size:14px;margin:14px 0 6px">Outage report template</h3>' +
@@ -2828,7 +2828,7 @@ function tabBantuan() {
       return '<div class="attr"><a href="' + esc(a[1]) + '" target="_blank" rel="noopener">' + esc(a[0]) + '</a><span>' + esc(a[2]) + '</span></div>';
     }).join('') + '</div>';
   var aboutHtml = '<h2 class="sec"><span class="n">f</span> About</h2><div class="panel">' +
-    kvHtml([['Console', 'v' + KONSOL_VER], ['Target', 'HG8245H5 V5R019C00S105'], ['Principle', 'Router data stays local. Public IP lookup uses ipapi.co with ipify fallback.']]) +
+    kvHtml([['Console', 'v' + CONSOLE_VER], ['Target', 'HG8245H5 V5R019C00S105'], ['Principle', 'Router data stays local. Public IP lookup uses ipapi.co with ipify fallback.']]) +
     '<div class="toolbar"><button class="btn primary" id="diag-report">Report for ISP</button><button class="btn" id="snap-dl">Download snapshot</button><button class="btn" id="snap-copy">Copy snapshot</button></div><div class="msg" id="snap-msg"></div><p class="dim" style="font-size:12px">Report: a status summary for your ISP. Snapshot: raw data without passwords for debugging.</p></div>';
   var labHtml = '<h2 class="sec"><span class="n">c</span> Lab endpoint</h2><div class="panel">' +
     '<p class="dim" style="font-size:13px;margin:0 0 8px">Scan hidden pages with the active session (GET only, safe). Click Dump on each data row and paste it all to me.</p>' +
@@ -2847,7 +2847,7 @@ function navIsOpen(k) {
   return S.tab === k;
 }
 function navSave() {
-  try { localStorage.setItem('hgkonsol-nav', JSON.stringify(S.navOpen)); } catch (e) {}
+  try { localStorage.setItem('hgconsole-nav', JSON.stringify(S.navOpen)); } catch (e) {}
 }
 function subBtnsHtml(k) {
   var subs = SUBS[k];
@@ -2873,14 +2873,14 @@ async function loadRole() {
   } catch (e) {}
 }
 function serverBase() {
-  try { if (window.__HGKONSOL_SERVER) return String(window.__HGKONSOL_SERVER).replace(/\/+$/, ''); } catch (e) {}
+  try { if (window.__HGCONSOLE_SERVER) return String(window.__HGCONSOLE_SERVER).replace(/\/+$/, ''); } catch (e) {}
   return 'http://127.0.0.1:18745';
 }
 var WAP_QUICK = [['Version', 'display version'], ['System', 'display sysinfo'], ['CPU', 'display cpu info'], ['Memory', 'display memory info'], ['Optics', 'display optic'], ['WiFi clients', 'display wifi associate'], ['Signal', 'display wlan stainfo'], ['Neighbors', 'display wifi neighbor'], ['SN', 'display sn'], ['Device info', 'display deviceInfo'], ['ONU', 'display onu info'], ['Optical mode', 'display optmode'], ['Board temp', 'display board-temperatures']];
 async function telnetRun(cmd) {
   var res;
   try {
-    res = await fetch(serverBase() + '/telnet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd, password: S.telnetPw, host: location.hostname }) });
+    res = await fetchT(serverBase() + '/telnet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd, password: S.telnetPw, host: location.hostname }) }, 50000);
   } catch (e) { throw new Error('bridge-down'); }
   if (!res.ok && res.status === 404) throw new Error('bridge-old');
   var j = null;
@@ -2888,7 +2888,7 @@ async function telnetRun(cmd) {
   if (!j) throw new Error('bridge-down');
   return j;
 }
-function bridgeOldMsg(e) { return e && e.message === 'bridge-old' ? 'Console server is outdated. Restart jalan.cmd (Ctrl+C, double-click it again).' : 'Bridge unreachable. Make sure jalan.cmd is running.'; }
+function bridgeOldMsg(e) { return e && e.message === 'bridge-old' ? 'Console server is outdated. Restart run.cmd (Ctrl+C, double-click it again).' : 'Bridge unreachable. Make sure run.cmd is running.'; }
 async function onWapRun(cmd) {
   var msg = document.getElementById('wap-msg'), out = document.getElementById('wap-out');
   if (!msg || !out) return;
@@ -2928,7 +2928,7 @@ function tabSuper() {
   var cli = '<h2 class="sec"><span class="n">a</span>WAP CLI</h2><div class="panel">' +
     '<p class="dim" style="margin-top:0">Web: <b>' + rl + '</b> · ' + stockLink('html/ssmp/accoutcfg/account.asp', 'Change password (stock UI)') + '</p>' +
     '<p class="dim">display commands (read-only) via the console server to root Telnet. The password stays in this tab only, not stored.</p>' +
-    '<div class="formline"><div class="field"><label for="wap-pw">Root password</label><input id="wap-pw" type="password" autocomplete="new-password" name="hgkonsol-new-rootpw" value="' + esc(S.telnetPw) + '"></div></div>' +
+    '<div class="formline"><div class="field"><label for="wap-pw">Root password</label><input id="wap-pw" type="password" autocomplete="new-password" name="hgconsole-new-rootpw" value="' + esc(S.telnetPw) + '"></div></div>' +
     '<p class="dim" style="font-size:12px;margin:0 0 8px">Not the Support/Admin web password. This is the root Telnet account password. Forgot it? System &gt; Config &gt; Audit from router.</p>' +
     '<div class="toolbar" role="group" aria-label="Quick commands">' + WAP_QUICK.map(function (q, i) { return '<button class="btn small" data-wap="' + i + '">' + esc(q[0]) + '</button>'; }).join('') + '</div>' +
     '<div class="formline"><div class="field" style="flex:1"><label for="wap-cmd">Custom command (display …)</label><input id="wap-cmd" type="text" autocomplete="off" spellcheck="false" placeholder="display …"></div><button class="btn primary" id="wap-run">Run</button></div>' +
@@ -2939,20 +2939,20 @@ function tabSuper() {
   return cli + sig;
 }
 function render() {
-  var root = $('#hgkonsol');
+  var root = $('#hgconsole');
   var bodies = {
-    ringkasan: tabRingkasan, wifi: tabWifi, diagnosis: tabDiagnosis,
-    lanjut: tabLanjut, jaringan: tabJaringan, sistem: tabSistem, super: tabSuper, bantuan: tabBantuan
+    overview: tabOverview, wifi: tabWifi, diagnostics: tabDiagnostics,
+    advanced: tabAdvanced, network: tabNetwork, system: tabSystem, super: tabSuper, help: tabHelp
   };
-  var groups = [['Main', ['ringkasan', 'wifi', 'diagnosis']], ['Manage', ['lanjut', 'jaringan', 'sistem', 'super']], ['Info', ['bantuan']]];
-  var icons = { ringkasan: 'home', wifi: 'wifi', diagnosis: 'pulse', lanjut: 'lock', jaringan: 'globe', sistem: 'chip', super: 'term', bantuan: 'help' };
+  var groups = [['Main', ['overview', 'wifi', 'diagnostics']], ['Manage', ['advanced', 'network', 'system', 'super']], ['Info', ['help']]];
+  var icons = { overview: 'home', wifi: 'wifi', diagnostics: 'pulse', advanced: 'lock', network: 'globe', system: 'chip', super: 'term', help: 'help' };
   var names = {};
   TABS.forEach(function (t) { names[t[0]] = t[1]; });
   var bodyHtml = '';
   try { bodyHtml = paginate(S.tab, bodies[S.tab]()); }
   catch (e) {
-    S.tab = 'ringkasan';
-    try { bodyHtml = bodies.ringkasan(); }
+    S.tab = 'overview';
+    try { bodyHtml = bodies.overview(); }
     catch (e2) { bodyHtml = '<div class="panel"><div class="state"><p class="t">Render failed</p><p>Reload the page.</p></div></div>'; }
   }
   root.innerHTML =
@@ -2973,7 +2973,7 @@ function render() {
     '<button class="btn" id="btn-logout">' + ICONS.out + ' Log out</button></div>' +
     '</aside><main class="main"><div class="wrap">' +
     '<div id="tab-body" role="tabpanel" aria-labelledby="tab-' + S.tab + '">' + bodyHtml + '</div>' +
-    '<div class="foot"><span>Router data stays local. Public IP lookup uses ipapi.co with ipify fallback.</span><span>Saving WiFi makes the radio reconnect briefly.</span><span>Console v' + KONSOL_VER + '</span></div>' +
+    '<div class="foot"><span>Router data stays local. Public IP lookup uses ipapi.co with ipify fallback.</span><span>Saving WiFi makes the radio reconnect briefly.</span><span>Console v' + CONSOLE_VER + '</span></div>' +
     '</div></main></div>';
   bindShell(root);
   bindTab(root);
@@ -3249,7 +3249,7 @@ function switchSub(tabKey, key) {
   if ((S.sub[tabKey] || subs[0][0]) === key) return;
   snapTab(S.tab);
   S.sub[tabKey] = key;
-  try { localStorage.setItem('hgkonsol-sub', JSON.stringify(S.sub)); } catch (e) {}
+  try { localStorage.setItem('hgconsole-sub', JSON.stringify(S.sub)); } catch (e) {}
   render();
   restoreTab(S.tab);
 }
@@ -3279,17 +3279,17 @@ function gaugeLoop() {
 }
 function switchTab(name) {
   if (S.tab === name) return;
-  if (name !== 'diagnosis' && S.speedRunning) { S.speedRunning = false; S.speedStopped = true; if (S.speedAbort) S.speedAbort(); }
+  if (name !== 'diagnostics' && S.speedRunning) { S.speedRunning = false; S.speedStopped = true; if (S.speedAbort) S.speedAbort(); }
   S.labRunning = false;
   if (typeof crackJob !== 'undefined' && crackJob) crackJob.stop = true;
   if (SUBS[name] && !navIsOpen(name)) { S.navOpen[name] = true; navSave(); }
   snapTab(S.tab);
-  try { localStorage.setItem('hgkonsol-tab', name); } catch (e) {}
+  try { localStorage.setItem('hgconsole-tab', name); } catch (e) {}
   S.tab = name;
   var keep = drafts[draftKey(name)];
   render();
   if (keep) restoreTab(name);
-  var nb = document.querySelector('#hgkonsol [data-tab="' + name + '"]');
+  var nb = document.querySelector('#hgconsole [data-tab="' + name + '"]');
   if (nb && document.activeElement && document.activeElement.getAttribute('role') === 'tab') nb.focus();
   if (!S.loaded[name]) loadTab(name);
 }
@@ -3299,13 +3299,13 @@ async function loadTab(name) {
   var body = live();
   if (body) body.innerHTML = '<div class="panel"><div class="state"><p class="t">Loading…</p><p>Contacting ' + esc(ROUTER_HOST) + '</p></div></div>';
   try {
-    if (name === 'ringkasan') { await loadDevices(); await loadWan(); await loadStaQuiet(); loadPubIp(); }
+    if (name === 'overview') { await loadDevices(); await loadWan(); await loadStaQuiet(); loadPubIp(); }
     else if (name === 'wifi') { await loadRadios(); await loadWlanInfoOnly(); await loadStaQuiet(); }
-    else if (name === 'diagnosis') { await loadDevices(); await loadWan(); await loadSys(); await loadSelfTest(); }
-    else if (name === 'lanjut') { await loadWan(); await loadAdvanced(); }
-    else if (name === 'jaringan') { await loadWan(); await loadRadios(); await loadNetwork(); }
-    else if (name === 'sistem') { await loadSys(); await loadWan(); await loadProvVoipHome(); await loadStatusExtra(); await loadFwProbe(); }
-    else if (name === 'bantuan') { await loadSupport(); }
+    else if (name === 'diagnostics') { await loadDevices(); await loadWan(); await loadSys(); await loadSelfTest(); }
+    else if (name === 'advanced') { await loadWan(); await loadAdvanced(); }
+    else if (name === 'network') { await loadWan(); await loadRadios(); await loadNetwork(); }
+    else if (name === 'system') { await loadSys(); await loadWan(); await loadProvVoipHome(); await loadStatusExtra(); await loadFwProbe(); }
+    else if (name === 'help') { await loadSupport(); }
     else if (name === 'super') { if (!S.role) await loadRole(); }
     if (S.tab !== name) return;
     S.loaded[name] = true;
@@ -3324,7 +3324,7 @@ async function loadTab(name) {
 }
 
 function field(i, f) {
-  var el = document.querySelector('#hgkonsol [data-i="' + i + '"][data-f="' + f + '"]');
+  var el = document.querySelector('#hgconsole [data-i="' + i + '"][data-f="' + f + '"]');
   if (!el) return '';
   return el.type === 'checkbox' ? el.checked : el.value;
 }
@@ -3337,7 +3337,7 @@ async function startPbc(r) {
   try { token = await pageToken(WLAN_PAGE); }
   catch (e) { rethrowExpired(e); }
   if (!token) throw new Error('no token');
-  var resp = await fetch('/html/amp/wlanbasic/WpsPBC.cgi?freq=' + freq + '&RequestFile=' + WLAN_PAGE, {
+  var resp = await fetchT('/html/amp/wlanbasic/WpsPBC.cgi?freq=' + freq + '&RequestFile=' + WLAN_PAGE, {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'x.X_HW_Token=' + encodeURIComponent(token)
@@ -3367,7 +3367,7 @@ async function onPbc(i, btn) {
     msg = document.getElementById('msg' + i) || msg;
     msg.className = 'msg err'; msg.textContent = 'Connection to the router failed.';
   }
-  var lb = document.querySelector('#hgkonsol [data-pbc="' + i + '"]');
+  var lb = document.querySelector('#hgconsole [data-pbc="' + i + '"]');
   if (lb) lb.disabled = false;
 }
 async function onSaveWifi(i, btn) {
@@ -3379,7 +3379,7 @@ async function onSaveWifi(i, btn) {
   function fail(t) {
     msg = document.getElementById('msg' + i) || msg;
     msg.className = 'msg err'; msg.textContent = t;
-    var liveBtn = document.querySelector('#hgkonsol [data-save="' + i + '"]');
+    var liveBtn = document.querySelector('#hgconsole [data-save="' + i + '"]');
     if (liveBtn) liveBtn.disabled = false;
     saving = false;
   }
@@ -3398,7 +3398,7 @@ async function onSaveWifi(i, btn) {
   if (vals.password != null && new TextEncoder().encode(vals.password).length > 63) return fail('Password max 63 bytes.');
   if (vals.password === '' && !r.masked && r.password) {
     if (!confirm('Password left blank. The router may reject it or open the WiFi. Continue?')) {
-      var lb = document.querySelector('#hgkonsol [data-save="' + i + '"]');
+      var lb = document.querySelector('#hgconsole [data-save="' + i + '"]');
       if (lb) lb.disabled = false;
       saving = false;
       return;
@@ -3440,7 +3440,7 @@ async function onSaveWifi(i, btn) {
     msg = document.getElementById('msg' + i) || msg;
     msg.className = 'msg err'; msg.textContent = 'Connection to the router failed. Check it and try again.';
   }
-  var liveBtn = document.querySelector('#hgkonsol [data-save="' + i + '"]');
+  var liveBtn = document.querySelector('#hgconsole [data-save="' + i + '"]');
   if (liveBtn) liveBtn.disabled = false;
   saving = false;
 }
@@ -3716,7 +3716,7 @@ async function fetchDebugLogText() {
   try { token = await pageToken('html/ssmp/debuglog/debuglogview.asp'); }
   catch (e) { rethrowExpired(e); }
   if (!token) throw new Error('no token');
-  var resp = await fetch('/html/ssmp/debuglog/debuglogdown.cgi?FileType=debuglog&RequestFile=html/ssmp/debuglog/debuglogview.asp', {
+  var resp = await fetchT('/html/ssmp/debuglog/debuglogdown.cgi?FileType=debuglog&RequestFile=html/ssmp/debuglog/debuglogview.asp', {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'logtype=opt&x.X_HW_Token=' + encodeURIComponent(token)
@@ -3747,8 +3747,8 @@ async function onDebugLog() {
     msg.className = 'msg err'; msg.textContent = 'Download failed. Try again.';
   }
 }
-var AVAIL_KEY = 'hgkonsol-avail';
-var NOTIF_KEY = 'hgkonsol-notif', lastWanStatus = null;
+var AVAIL_KEY = 'hgconsole-avail';
+var NOTIF_KEY = 'hgconsole-notif', lastWanStatus = null;
 function availLoad() {
   try {
     var a = JSON.parse(localStorage.getItem(AVAIL_KEY) || '[]');
@@ -3837,7 +3837,7 @@ function logTimeline(text) {
 function diagReportText() {
   var w = inet() || S.wan[0], o = S.optic, L = [];
   L.push('HG8245H5 DIAGNOSTIC REPORT');
-  L.push('Created: ' + new Date().toLocaleString() + ' | Console v' + KONSOL_VER);
+  L.push('Created: ' + new Date().toLocaleString() + ' | Console v' + CONSOLE_VER);
   L.push('');
   L.push('INTERNET');
   L.push('  WAN status : ' + (w ? w.status : '-') + (w && w.addresses[0] ? ' (' + w.addresses[0] + ')' : ''));
@@ -3885,7 +3885,7 @@ function cpuMemHtml() {
 }
 function snapshotObj() {
   var online = S.devices.filter(function (d) { return d.online; }).length;
-  return { konsol: KONSOL_VER, at: new Date().toISOString(),
+  return { console: CONSOLE_VER, at: new Date().toISOString(),
     wan: S.wan.map(function (w) { return { service: w.service, status: w.status, ip: w.addresses[0] || '', name: w.name }; }),
     sys: S.sys ? { model: S.sys.model, fw: S.sys.fw, uptime: S.sys.uptime, cpu: S.sys.cpu, mem: S.sys.mem } : null,
     optic: S.optic ? { status: S.optic.status, rx: S.optic.rx, tx: S.optic.tx, temp: S.optic.temp } : null,
@@ -3923,11 +3923,14 @@ function onDiagReport() {
   try { dlTextFile('hg8245h5-report.txt', txt, 'text/plain'); } catch (e) {}
   copyText(txt, msg, 'Report copied and downloaded. Send it to your ISP.');
 }
-var HIST_KEY = 'hgkonsol-speedhist';
+var HIST_KEY = 'hgconsole-speedhist';
 function histLoad() {
   try {
     var a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-    if (Array.isArray(a)) S.speedHist = a.slice(0, 20);
+    if (Array.isArray(a)) S.speedHist = a.filter(function (h) { return h && typeof h === 'object'; }).map(function (h) {
+      function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+      return { at: typeof h.at === 'string' ? h.at : '', down: num(h.down), up: num(h.up), net: num(h.net) };
+    }).slice(0, 20);
   } catch (e) { S.speedHist = []; }
 }
 function histSave(r) {
@@ -4769,8 +4772,8 @@ async function onProfileApply(i, btn) {
         });
       }
     }
-    S.loaded.jaringan = false;
-    await loadTab('jaringan');
+    S.loaded.network = false;
+    await loadTab('network');
     var m2 = document.getElementById('prof-msg');
     if (m2) {
       m2.className = fail.length ? 'msg err' : 'msg ok';
@@ -5115,7 +5118,7 @@ async function uploadConfigXml(text) {
   var fd = new FormData();
   fd.append('onttoken', tok);
   fd.append('browse', new Blob([text], { type: 'text/xml' }), 'hw_ctree.xml');
-  var r = await fetch('/cfgfileupload.cgi?RequestFile=html/ssmp/reset/reset.asp&FileType=config', { method: 'POST', body: fd, credentials: 'same-origin' });
+  var r = await fetchT('/cfgfileupload.cgi?RequestFile=html/ssmp/reset/reset.asp&FileType=config', { method: 'POST', body: fd, credentials: 'same-origin' }, 60000);
   var body = '';
   try { body = await r.text(); } catch (e) { return 'dropped'; }
   if (/(login\.cgi|GetRandCount|Waiting\.\.\.)/.test(body)) throw { expired: true };
@@ -5145,7 +5148,7 @@ async function onCfgUpload(which) {
     (function poll(n) {
       if (n <= 0) return;
       setTimeout(function () {
-        fetch('/', { method: 'HEAD', cache: 'no-store' }).then(function () { msg.textContent += ' Router is up now.'; }).catch(function () { poll(n - 1); });
+        fetchT('/', { method: 'HEAD', cache: 'no-store' }, 10000).then(function () { msg.textContent += ' Router is up now.'; }).catch(function () { poll(n - 1); });
       }, 5000);
     })(36);
   }
@@ -5176,7 +5179,7 @@ var SPEED = {
   cfUp: ['https://t0.speed.cloudflare.com/__up', 'https://t1.speed.cloudflare.com/__up'],
   jsDown: ['https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css']
 };
-var TACH_KEY = 'hgkonsol-speedlocal';
+var TACH_KEY = 'hgconsole-speedlocal';
 function speedBust(url) {
   return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'x=' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
 }
@@ -5287,7 +5290,7 @@ async function probeServer() {
       say('Console server reached, but Cloudflare is partly blocked from the PC (download ' + (dOk ? 'OK' : 'not') + ', upload ' + (uOk ? 'OK' : 'not') + '). The speed test still runs in the browser via Cloudflare.');
       return;
     }
-  } catch (e) { if (e && e.message === 'bridge-old') { say('Console server is outdated. Restart jalan.cmd (Ctrl+C, double-click it again).', false); return; } }
+  } catch (e) { if (e && e.message === 'bridge-old') { say('Console server is outdated. Restart run.cmd (Ctrl+C, double-click it again).', false); return; } }
   say('Console server not running. That is fine; the speed test runs in the browser via Cloudflare.');
 }
 async function speedDown(urls, secs, workers, cap) {
@@ -5436,7 +5439,7 @@ async function onSpeedRun() {
 }
 async function onReboot() {
   if (!confirm('Restart the router? Internet drops for 1-2 minutes.')) return;
-  var root = $('#hgkonsol');
+  var root = $('#hgconsole');
   root.innerHTML = '<div class="wrap"><div class="panel"><div class="state"><p class="t">Sending restart command…</p><p>Do not power off the router.</p></div></div></div>';
   try {
     var res = await sendReboot();
@@ -5826,7 +5829,7 @@ async function boot(rel) {
   if (booting) return;
   booting = true;
   try {
-    var root = $('#hgkonsol');
+    var root = $('#hgconsole');
     viewLoading(root, rel ? 'resume session' : 'session');
     try {
       await loadDevices();
@@ -5844,15 +5847,15 @@ async function boot(rel) {
       return;
     }
     S.updated = now();
-    S.loaded.ringkasan = true;
+    S.loaded.overview = true;
     availTick(true);
     render();
     loadPubIp();
     loadRole();
-    if (S.tab !== 'ringkasan' && !S.loaded[S.tab]) loadTab(S.tab);
+    if (S.tab !== 'overview' && !S.loaded[S.tab]) loadTab(S.tab);
     clearInterval(reloadTimer);
     reloadTimer = setInterval(function () {
-      if (document.hidden || saving || S.tab !== 'ringkasan') return;
+      if (document.hidden || saving || S.tab !== 'overview') return;
       loadDevices().then(function () { checkWanNotif(); snapTab(S.tab); S.updated = now(); render(); restoreTab(S.tab); }).catch(function (e) { if (e && e.expired) boot(true); });
     }, RELOAD_MS);
     clearInterval(availTimer);
@@ -5915,7 +5918,7 @@ function openPalette() {
   if (paletteOpen) return;
   paletteOpen = true; paletteSel = 0;
   var ov = document.createElement('div');
-  ov.id = 'hgkonsol-palette';
+  ov.id = 'hgconsole-palette';
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Jump to page');
   ov.innerHTML = '<div class="pal-box"><input class="pal-input" id="pal-input" type="text" placeholder="Jump to page…" autocomplete="off" spellcheck="false" aria-label="Find page"><div class="pal-list" id="pal-list" role="listbox"></div></div>';
   document.body.appendChild(ov);
@@ -5928,7 +5931,7 @@ function openPalette() {
 }
 function closePalette() {
   paletteOpen = false;
-  var ov = document.getElementById('hgkonsol-palette');
+  var ov = document.getElementById('hgconsole-palette');
   if (ov) ov.remove();
 }
 function paletteGo(i) {
@@ -5938,7 +5941,7 @@ function paletteGo(i) {
   switchTab(it.tab);
   if (it.sub) switchSub(it.tab, it.sub);
 }
-var PILL_ID = 'hgkonsol-pill';
+var PILL_ID = 'hgconsole-pill';
 function makePill(doc) {
   if (doc.getElementById(PILL_ID)) return;
   var b = doc.createElement('button');
@@ -5974,21 +5977,68 @@ function injectCss() {
   st.textContent = CSS;
   (document.head || document.documentElement).appendChild(st);
 }
+var TAB_V1 = { ringkasan: 'overview', diagnosis: 'diagnostics', lanjut: 'advanced', jaringan: 'network', sistem: 'system', bantuan: 'help' };
+var SUB_V1 = { koneksi: 'conn', sewa: 'lease', waktu: 'time', akun: 'accounts', ahli: 'expert', tentang: 'about', sinyal: 'signal' };
+function migrateV1() {
+  // One pass: copy v1 keys to v2 keys and remap tab names. Corrupt entries never break boot.
+  ['tab', 'sub', 'nav', 'theme', 'dns-orig', 'devlabels', 'profiles', 'avail', 'notif', 'speedhist', 'speedlocal'].forEach(function (k) {
+    try {
+      if (!localStorage.getItem('hgconsole-' + k)) {
+        var v = localStorage.getItem('hgkonsol-' + k);
+        if (v) { localStorage.setItem('hgconsole-' + k, v); localStorage.removeItem('hgkonsol-' + k); }
+      }
+    } catch (e) {}
+  });
+  try {
+    if (!sessionStorage.getItem('hgconsole')) {
+      var w = sessionStorage.getItem('hgkonsol');
+      if (w) { sessionStorage.setItem('hgconsole', w); sessionStorage.removeItem('hgkonsol'); }
+    }
+  } catch (e) {}
+  try {
+    var t = localStorage.getItem('hgconsole-tab');
+    if (t && TAB_V1[t]) localStorage.setItem('hgconsole-tab', TAB_V1[t]);
+  } catch (e) {}
+  try {
+    var s = localStorage.getItem('hgconsole-sub');
+    if (s) {
+      var o = JSON.parse(s);
+      if (plainObj(o)) {
+        var out = {};
+        Object.keys(o).forEach(function (k) { out[TAB_V1[k] || k] = SUB_V1[o[k]] || o[k]; });
+        localStorage.setItem('hgconsole-sub', JSON.stringify(out));
+      }
+    }
+  } catch (e) {}
+  try {
+    var n = localStorage.getItem('hgconsole-nav');
+    if (n) {
+      var p = JSON.parse(n);
+      if (plainObj(p)) {
+        var out2 = {};
+        Object.keys(p).forEach(function (k) { out2[TAB_V1[k] || k] = p[k]; });
+        localStorage.setItem('hgconsole-nav', JSON.stringify(out2));
+      }
+    }
+  } catch (e) {}
+}
+
 function start() {
   var de = document.documentElement;
   if (!de) { document.addEventListener('DOMContentLoaded', start); return; }
+  try { migrateV1(); } catch (e) {}
   var off = false;
   try { off = sessionStorage.getItem(OFF_KEY) === OFF_VAL; } catch (e) {}
   try {
-    var lt = localStorage.getItem('hgkonsol-tab');
+    var lt = localStorage.getItem('hgconsole-tab');
     if (lt && TABS.some(function (t) { return t[0] === lt; })) S.tab = lt;
   } catch (e) {}
   try {
-    var st = localStorage.getItem('hgkonsol-sub');
+    var st = localStorage.getItem('hgconsole-sub');
     if (st) { var sp = JSON.parse(st); S.sub = plainObj(sp) ? sp : {}; }
   } catch (e) {}
   try {
-    var nv = localStorage.getItem('hgkonsol-nav');
+    var nv = localStorage.getItem('hgconsole-nav');
     if (nv) { var np = JSON.parse(nv); S.navOpen = plainObj(np) ? np : {}; }
   } catch (e) {}
   try {
@@ -6006,7 +6056,7 @@ function start() {
   } catch (e) {}
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')) {
-      if (!document.getElementById('hgkonsol')) return;
+      if (!document.getElementById('hgconsole')) return;
       e.preventDefault();
       if (paletteOpen) closePalette(); else openPalette();
     }
@@ -6025,7 +6075,7 @@ function start() {
     return;
   }
   var hide = document.createElement('style');
-  hide.id = 'hgkonsol-hide';
+  hide.id = 'hgconsole-hide';
   hide.textContent = 'html{display:none!important}';
   (document.head || document.documentElement).appendChild(hide);
   window.addEventListener('error', function () { hide.remove(); }, { once: true });
@@ -6033,14 +6083,14 @@ function start() {
     try {
       if (!document.body || document.body.tagName === 'FRAMESET') document.documentElement.innerHTML = '<head></head><body></body>';
       Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"], style'), function (el) {
-        if (el.id !== 'hgkonsol-hide') el.remove();
+        if (el.id !== 'hgconsole-hide') el.remove();
       });
       document.body.removeAttribute('class');
       document.body.removeAttribute('style');
       document.documentElement.lang = 'en';
       document.title = 'HG8245H5 Console';
       injectCss();
-      document.body.innerHTML = '<div id="hgkonsol"></div>';
+      document.body.innerHTML = '<div id="hgconsole"></div>';
       boot(false);
     } finally {
       hide.remove();

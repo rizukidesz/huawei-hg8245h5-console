@@ -1,6 +1,6 @@
 // Local server for the HG8245H5 Console: serves the dashboard files to the Tampermonkey loader
 // plus a read-only Telnet bridge (POST /telnet, display commands only).
-// Run: node server.js (or double-click jalan.cmd). No dependencies.
+// Run: node server.js (or double-click run.cmd). No dependencies.
 const http = require('http');
 const fs = require('fs');
 const net = require('net');
@@ -158,7 +158,7 @@ function originOk(req) {
   const m = /^https?:\/\/([^/:]+)(?::\d+)?$/.exec(o);
   return !!m && isPrivateHost(m[1]);
 }
-const STATIC_OK = { '/konsol.user.js': 1, '/loader.user.js': 1, '/loader-lan.user.js': 1, '/README.md': 1, '/preview.png': 1 };
+const STATIC_OK = { '/console.user.js': 1, '/loader.user.js': 1, '/loader-lan.user.js': 1, '/README.md': 1, '/preview.png': 1 };
 const server = http.createServer((req, res) => {
   const origin = req.headers.origin || '';
   const headers = {
@@ -212,7 +212,8 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'POST' && p === '/speed') { handleSpeed(req, res, headers); return; }
-  const rel = p === '/' ? '/README.md' : p;
+  let rel = p === '/' ? '/README.md' : p;
+  if (rel === '/konsol.user.js') { console.log('deprecated: reinstall loader'); rel = '/console.user.js'; }
   if (!STATIC_OK[rel]) { res.writeHead(404, headers); res.end('nf'); return; }
   fs.readFile(path.join(ROOT, rel), (e, b) => {
     if (e) { res.writeHead(404, headers); res.end('nf'); return; }
@@ -228,7 +229,7 @@ server.on('error', (e) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('Console server running (Ctrl+C to stop). Phone must be on the same WiFi as the PC:');
   try {
-    const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'konsol.user.js'))).digest('hex');
+    const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'console.user.js'))).digest('hex');
     console.log('  Loader PIN (userscript SHA-256): ' + h);
   } catch (e) {}
   console.log('  This PC : http://127.0.0.1:' + PORT);

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        HG8245H5 Console (LAN loader)
 // @namespace   rizki.hg8245h5
-// @version     1.2.0
+// @version     1.3.0
 // @description Load the HG8245H5 Console from the LAN server (for phones). Code runs only when its SHA-256 matches the PIN. Set SRC to the PC LAN address.
 // @match       http://192.168.100.1/*
 // @match       https://192.168.100.1/*
@@ -14,10 +14,10 @@
 
 (function () {
 'use strict';
-var SRC = 'http://192.168.1.100:18745/konsol.user.js';
-// SHA-256 of konsol.user.js. server.js prints this value at
+var SRC = 'http://192.168.1.100:18745/console.user.js';
+// SHA-256 of console.user.js. server.js prints this value at
 // start; sync the PIN after the userscript changes, then save the loader again.
-var PIN = '63ae9708f2fda0811ba7b9619292736a549ed41cf43da953fecf396103c0b9bf';
+var PIN = 'a16a9a1db769f572229a66d6be40d45516c34a832ddc68598e799de6f9d5226c';
 function sha256hex(bytes) {
   var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
   var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
@@ -55,11 +55,11 @@ function notice(tries, text) {
   tries = tries || 0;
   var done = false;
   function card(doc) {
-    if (doc.getElementById('hgkonsol-down')) return;
+    if (doc.getElementById('hgconsole-down')) return;
     var d = doc.createElement('div');
-    d.id = 'hgkonsol-down';
+    d.id = 'hgconsole-down';
     d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#141a20;color:#d8e1e8;border:1px solid #e5a13d;border-radius:10px;padding:12px 16px;font:14px/1.5 sans-serif;max-width:340px;box-shadow:0 4px 16px rgba(0,0,0,.4)';
-    d.textContent = text || 'Console server unreachable. Check same WiFi, jalan.cmd running on the PC, and SRC = the PC LAN address.';
+    d.textContent = text || 'Console server unreachable. Check same WiFi, run.cmd running on the PC, and SRC = the PC LAN address.';
     (doc.body || doc.documentElement).appendChild(d);
     done = true;
   }
@@ -99,7 +99,7 @@ fetch(SRC + '?_=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : 
   var got = '';
   try { got = sha256hex(bytes); } catch (e) {}
   if (got !== PIN) {
-    var t = 'Console code rejected: hash does not match the loader PIN. Received hash: ' + (got || 'failed to compute') + '. If the console changed, sync the PIN in this loader with the value server.js prints at start.';
+    var t = 'Console code rejected: hash does not match the loader PIN. Received hash: ' + (got || 'failed to compute') + '. Reinstall this loader from ' + SRC.slice(0, SRC.lastIndexOf('/')) + '/loader-lan.user.js, then reload the page.';
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { notice(0, t); });
     else notice(0, t);
     return;
@@ -107,7 +107,7 @@ fetch(SRC + '?_=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : 
   var code = '';
   try { code = new TextDecoder('utf-8').decode(bytes); } catch (e) { code = ''; }
   if (!code) { notice(0, 'Console code unreadable (not UTF-8).'); return; }
-  try { window.__HGKONSOL_SERVER = SRC.slice(0, SRC.lastIndexOf('/')); } catch (e) {}
+  try { window.__HGCONSOLE_SERVER = SRC.slice(0, SRC.lastIndexOf('/')); } catch (e) {}
   var s = document.createElement('script');
   s.textContent = code;
   (document.head || document.documentElement).appendChild(s);

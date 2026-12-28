@@ -39,7 +39,7 @@
     <h1>HG8245H5 Console</h1>
     <p class="sub">A modern dashboard that replaces the stock web UI of the Huawei HG8245H5 router. A userscript that runs on top of the router login session, with the router IP detected automatically and no cloud server.</p>
     <div class="cta">
-      <a class="btn primary" href="konsol.user.js">Install userscript</a>
+      <a class="btn primary" href="console.user.js">Install userscript</a>
       <a class="btn" href="https://github.com/rizukidesz/huawei-hg8245h5-console" target="_blank" rel="noopener">View on GitHub</a>
     </div>
     <p class="note">You need a userscript manager first: Tampermonkey, Violentmonkey, Greasemonkey, Userscripts, or FireMonkey.</p>
@@ -54,7 +54,12 @@
   </div>
   <div class="card">
     <h3>Bridge (optional)</h3>
-    <p>Run <code>jalan.cmd</code> (Node required) for a local server on port 18745. It adds read-only Telnet (WAP CLI), a speed test, and phone access over the LAN. The server only allows private router addresses.</p>
+    <p>Run <code>run.cmd</code> (Node required) for a local server on port 18745. It adds read-only Telnet (WAP CLI), a speed test, and phone access over the LAN. The server only allows private router addresses.</p>
+  </div>
+
+  <div class="card">
+    <h3>Coming from v1</h3>
+    <p>Version 2.0 renames files and stored settings. Reinstall once: remove the previous userscript, install the console again, and start the server with <code>run.cmd</code>. Settings move over on the first run. <a href="https://github.com/rizukidesz/huawei-hg8245h5-console#migrating-from-v1">Migration details in the README</a>.</p>
   </div>
 
   <h2>Features</h2>
