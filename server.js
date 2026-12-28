@@ -35,6 +35,7 @@ function telnetRun(cmd, password, host) {
     }
     sock.on('timeout', () => finish({ ok: false, error: 'port 23 unreachable. Turn on Telnet LAN in Device Access Control.' }));
     sock.on('error', (e) => finish({ ok: false, error: 'telnet: ' + (e.code || 'connect failed') }));
+    sock.on('close', () => finish({ ok: false, error: 'telnet connection dropped' }));
     sock.on('data', (d) => {
       acc += d.toString('binary');
       if (acc.length > 200000) acc = acc.slice(-200000);
@@ -53,6 +54,9 @@ function telnetRun(cmd, password, host) {
           finish({ ok: false, error: (/login:|incorrect/i.test(tail) ? 'wrong root password' : 'login timeout') });
         }, 12000);
       }
+      else if (stage === 2 && (/incorrect/i.test(t) || /login:\s*$/.test(t))) {
+        finish({ ok: false, error: 'wrong root password' });
+      }
       else if (stage === 2 && /WAP>\s*$/.test(t)) {
         stage = 3;
         acc = '';
@@ -70,10 +74,11 @@ function telnetRun(cmd, password, host) {
 
 const CF_DOWN = 'https://speed.cloudflare.com/__down?bytes=';
 const CF_UP = 'https://speed.cloudflare.com/__up';
+let telnetBusy = false, speedBusy = false;
 async function speedCheck(url, init, ms) {
   try {
     const r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms || 8000) });
-    try { await r.arrayBuffer(); } catch (e) {}
+    try { await r.body.cancel(); } catch (e) {}
     return { ok: r.ok, status: r.status, cors: r.headers.has('access-control-allow-origin') };
   } catch (e) { return { ok: false, status: 0, cors: false }; }
 }
@@ -82,13 +87,25 @@ async function speedProbe() {
   const up = await speedCheck(CF_UP, { method: 'POST', body: Buffer.alloc(65536) });
   return { ok: true, down, up };
 }
+async function streamBytes(url, init, end, cap) {
+  const r = await fetch(url, init);
+  if (!r.ok) throw new Error('http');
+  if (!r.body) { const b = await r.arrayBuffer(); return Math.min(b.byteLength, cap); }
+  const rd = r.body.getReader();
+  let n = 0;
+  while (Date.now() < end && n < cap) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    n += value.byteLength;
+  }
+  try { await rd.cancel(); } catch (e) {}
+  return Math.min(n, cap);
+}
 async function speedDown(secs) {
   const t0 = Date.now(), end = t0 + secs * 1000;
   let bytes = 0;
   while (Date.now() < end && bytes < 120e6) {
-    const r = await fetch(CF_DOWN + '10000000&x=' + Date.now() + Math.random(), { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error('http');
-    bytes += (await r.arrayBuffer()).byteLength;
+    bytes += await streamBytes(CF_DOWN + '10000000&x=' + Date.now() + Math.random(), { signal: AbortSignal.timeout(Math.max(1000, end - Date.now())) }, end, 120e6 - bytes);
   }
   return { ok: true, bytes, ms: Date.now() - t0 };
 }
@@ -99,19 +116,23 @@ async function speedUp(secs) {
   while (Date.now() < end && bytes < 40e6) {
     const r = await fetch(CF_UP, { method: 'POST', body: chunk, signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error('http');
-    await r.text();
+    try { await r.body.cancel(); } catch (e) {}
     bytes += chunk.length;
   }
   return { ok: true, bytes, ms: Date.now() - t0 };
 }
 function handleSpeed(req, res, headers) {
-  let body = '', tooBig = false;
+  if (speedBusy) { res.writeHead(429, headers); res.end(JSON.stringify({ ok: false, error: 'speed test already running' })); return; }
+  speedBusy = true;
+  let body = '', tooBig = false, ended = false;
+  req.on('close', () => { if (!ended) speedBusy = false; });
   req.on('data', (c) => {
     if (tooBig) return;
     body += c;
-    if (body.length > 1024) { tooBig = true; res.writeHead(413, headers); res.end('too big'); req.destroy(); }
+    if (body.length > 1024) { tooBig = true; ended = true; speedBusy = false; res.writeHead(413, headers); res.end('too big'); req.destroy(); }
   });
   req.on('end', async () => {
+    ended = true;
     if (tooBig) return;
     let j = null;
     try { j = JSON.parse(body); } catch (e) {}
@@ -128,7 +149,7 @@ function handleSpeed(req, res, headers) {
     } catch (e) {
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, headers));
       res.end(JSON.stringify({ ok: false, error: 'measurement failed' }));
-    }
+    } finally { speedBusy = false; }
   });
 }
 function originOk(req) {
@@ -137,38 +158,47 @@ function originOk(req) {
   const m = /^https?:\/\/([^/:]+)(?::\d+)?$/.exec(o);
   return !!m && isPrivateHost(m[1]);
 }
-http.createServer((req, res) => {
+const STATIC_OK = { '/konsol.user.js': 1, '/loader.user.js': 1, '/loader-lan.user.js': 1, '/README.md': 1, '/preview.png': 1 };
+const server = http.createServer((req, res) => {
+  const origin = req.headers.origin || '';
   const headers = {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': originOk(req) && origin ? origin : 'http://127.0.0.1:' + PORT,
     'Access-Control-Allow-Private-Network': 'true',
+    'Vary': 'Origin',
     'Cache-Control': 'no-store'
   };
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, Object.assign({ 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }, headers));
+    res.writeHead(originOk(req) ? 204 : 403, Object.assign({ 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }, headers));
     res.end();
     return;
   }
   let p;
   try { p = decodeURIComponent(String(req.url || '/').split('?')[0]); }
   catch (e) { res.writeHead(400, headers); res.end('bad url'); return; }
+  if (p.indexOf('\0') >= 0) { res.writeHead(400, headers); res.end('bad url'); return; }
   if (req.method === 'POST' && (p === '/telnet' || p === '/speed') && !originOk(req)) {
     res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'origin rejected' })); return;
   }
   if (req.method === 'POST' && p === '/telnet') {
-    let body = '', tooBig = false;
+    if (telnetBusy) { res.writeHead(429, headers); res.end(JSON.stringify({ ok: false, error: 'bridge busy, retry shortly' })); return; }
+    telnetBusy = true;
+    let body = '', tooBig = false, ended = false;
+    req.on('close', () => { if (!ended) telnetBusy = false; });
     req.on('data', (c) => {
       if (tooBig) return;
       body += c;
-      if (body.length > 8192) { tooBig = true; res.writeHead(413, headers); res.end('too big'); req.destroy(); }
+      if (body.length > 8192) { tooBig = true; ended = true; telnetBusy = false; res.writeHead(413, headers); res.end('too big'); req.destroy(); }
     });
     req.on('end', async () => {
+      ended = true;
       if (tooBig) return;
       let j = null;
       try { j = JSON.parse(body); } catch (e) {}
       const cmd = j && typeof j.cmd === 'string' ? j.cmd.trim().replace(/\s+/g, ' ') : '';
       const pw = j && typeof j.password === 'string' ? j.password : '';
-      if (!telValid(cmd)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'command rejected (display only …)' })); return; }
-      if (!pw || pw.length > 64 || /[\r\n]/.test(pw)) { res.writeHead(400, headers); res.end(JSON.stringify({ ok: false, error: 'password empty or invalid' })); return; }
+      const bad = (code, msg) => { telnetBusy = false; res.writeHead(code, headers); res.end(JSON.stringify({ ok: false, error: msg })); };
+      if (!telValid(cmd)) return bad(400, 'command rejected (display only …)');
+      if (!pw || pw.length > 64 || /[\r\n]/.test(pw)) return bad(400, 'password empty or invalid');
       console.log('telnet: ' + cmd);
       try {
         const r = await telnetRun(cmd, pw, j && typeof j.host === 'string' ? j.host : '');
@@ -177,20 +207,30 @@ http.createServer((req, res) => {
       } catch (e) {
         res.writeHead(500, headers);
         res.end(JSON.stringify({ ok: false, error: 'bridge failed' }));
-      }
+      } finally { telnetBusy = false; }
     });
     return;
   }
   if (req.method === 'POST' && p === '/speed') { handleSpeed(req, res, headers); return; }
-  const file = path.normalize(path.join(ROOT, p === '/' ? '/README.md' : p));
-  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403, headers); res.end('no'); return; }
-  fs.readFile(file, (e, b) => {
+  const rel = p === '/' ? '/README.md' : p;
+  if (!STATIC_OK[rel]) { res.writeHead(404, headers); res.end('nf'); return; }
+  fs.readFile(path.join(ROOT, rel), (e, b) => {
     if (e) { res.writeHead(404, headers); res.end('nf'); return; }
-    res.writeHead(200, Object.assign({ 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }, headers));
+    res.writeHead(200, Object.assign({ 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream' }, headers));
     res.end(b);
   });
-}).listen(PORT, '0.0.0.0', () => {
+});
+server.on('error', (e) => {
+  if (e && e.code === 'EADDRINUSE') console.error('Port ' + PORT + ' is already in use. Close the other console server first.');
+  else console.error('Server failed: ' + (e && e.message ? e.message : e));
+  process.exit(1);
+});
+server.listen(PORT, '0.0.0.0', () => {
   console.log('Console server running (Ctrl+C to stop). Phone must be on the same WiFi as the PC:');
+  try {
+    const h = require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'konsol.user.js'))).digest('hex');
+    console.log('  Loader PIN (userscript SHA-256): ' + h);
+  } catch (e) {}
   console.log('  This PC : http://127.0.0.1:' + PORT);
   try {
     const nets = require('os').networkInterfaces();

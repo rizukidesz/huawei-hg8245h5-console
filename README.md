@@ -36,21 +36,62 @@ The script is not pasted in once and done. Two modes:
 1. Install one userscript manager: Tampermonkey or Violentmonkey (Chrome/Edge/
    Firefox), Greasemonkey or FireMonkey (Firefox), or Userscripts (Safari). The same
    script works in all of them.
-2. Install `konsol.user.js` (one click from the project website, or paste its
+2. Install `konsol.user.js` (one click from the project website,
+   `https://rizukidesz.github.io/huawei-hg8245h5-console/`, or paste its
    contents into a new userscript).
 3. Open the router page (for example `http://192.168.100.1`). The console loads
    automatically.
 
 **Bridge (Telnet, speed test, phone):**
-1. Install `loader.user.js` instead of the console directly.
-2. Double-click `jalan.cmd` (Node required, once per boot). Keep its window open
+1. Double-click `jalan.cmd` (Node required, once per boot). Keep its window open
    while you use the console.
+2. Install the loader from the running server instead of the console directly:
+   - This PC: open `http://127.0.0.1:18745/loader.user.js` in the browser and
+     let the userscript manager install it.
+   - Phone on the same WiFi: open `http://<PC-LAN-IP>:18745/loader-lan.user.js`
+     (replace `<PC-LAN-IP>` with the address `jalan.cmd` prints, e.g.
+     `http://192.168.100.5:18745/loader-lan.user.js`).
 3. Open the router page. The console loads, always the latest code from the local
    server.
+
+The LAN loader ships with a placeholder address (`http://192.168.1.100:18745/…`)
+that does not work as-is. Before installing it on the phone, edit two lines at
+the top of `loader-lan.user.js` in the userscript manager:
+1. `SRC` must be the PC address `jalan.cmd` prints, e.g.
+   `var SRC = 'http://192.168.100.5:18745/konsol.user.js';`
+2. `PIN` must equal the SHA-256 that `server.js` prints at start
+   (`Loader PIN (userscript SHA-256): …`).
 
 The default `@match` covers `192.168.100.1` and `192.168.18.1`. If your router lives
 at another address, add your own `@match` in the userscript manager. The server reads
 the router host from the client and only allows private addresses.
+
+## Loader PIN
+
+Both loaders verify the console before running it: they hash the downloaded
+`konsol.user.js` (SHA-256) and run it only when the hash matches the `PIN`
+stored in the loader. After every change to `konsol.user.js`:
+1. Restart `server.js` (`jalan.cmd`) and copy the fresh `Loader PIN` value it
+   prints.
+2. Paste it as `PIN` in `loader.user.js` and `loader-lan.user.js`.
+3. Reinstall both loaders in the userscript manager.
+Skip this and the console refuses to load with a hash-mismatch card.
+
+## Server endpoints
+
+`server.js` serves static files plus two JSON bridges (POST):
+
+| Method | Path | Purpose |
+| ------ | ---- | ------- |
+| GET | `/` | This README |
+| GET | `/konsol.user.js` | The console (hashed by the loaders) |
+| GET | `/loader.user.js`, `/loader-lan.user.js` | Loaders for install |
+| GET | `/README.md`, `/preview.png` | Docs and screenshot |
+| POST | `/telnet` | Read-only Telnet bridge (`display …` commands only) |
+| POST | `/speed` | Speed test (`probe`, `down`, `up`) measured from the PC |
+
+Any other path returns 404. Only one Telnet and one speed test run at a time
+(extra calls get 429).
 
 ## Features
 
@@ -68,6 +109,9 @@ light and dark themes, a command palette, optical-signal history, and a config l
 - The speed test does reach the internet, and only when you start it. It measures
   against Cloudflare (`speed.cloudflare.com`), with jsDelivr as a fallback. They see
   your public IP, but no router data is sent.
+- On every boot and overview load the console looks up the public IP via
+  `ipapi.co` (fallback `api.ipify.org`) to show it next to the WAN IP. They see
+  your public IP, but no router data is sent. The Re-check button repeats it.
 - This is a router admin tool. Use it only on hardware you own. A wrong setting can
   drop your internet or lock the router.
 - Decrypted config output contains plaintext passwords. Do not share it in chats or
@@ -78,3 +122,15 @@ light and dark themes, a command palette, optical-signal history, and a config l
 
 Protocols were mapped from open-source research. The full list is inside the console
 (Help > Attribution).
+
+## Deploy copy
+
+`docs/konsol.user.js` is a byte-identical deploy copy of `konsol.user.js` used
+by the project website (`https://rizukidesz.github.io/huawei-hg8245h5-console/`).
+Copy it again on every release and verify with `cmp`.
+
+## Version history
+
+- 1.28.0: PIN-verified loaders, read-back verification on every save, profile
+  schema validation, fetch timeouts, full English UI.
+- 1.26.1: previous public release.
