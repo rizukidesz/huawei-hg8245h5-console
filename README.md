@@ -1,19 +1,47 @@
 # HG8245H5 Console
 
-A modern dashboard that replaces the stock web UI of the Huawei HG8245H5 router.
-It runs as a userscript on top of the router page, reuses the same login session,
-and needs no cloud server. The router IP is detected from the page, so it works
-at any router address.
+![version](https://img.shields.io/badge/version-2.0.0-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![firmware](https://img.shields.io/badge/firmware-V5R019C00S105-orange)
+
+A modern dashboard that replaces the stock web UI of the Huawei HG8245H5
+router. One userscript, no cloud account, no phone-home analytics. It runs on
+top of the router page, reuses the same login session, and detects the router
+IP from the page, so it works at any router address.
 
 ![Preview](preview.png)
+
+## Highlights
+
+- Eight tabs: overview, WiFi, diagnostics, advanced, network, system,
+  super-admin, help. Every save is verified by reading the router back.
+- Standalone first: the core works with zero installs besides the userscript.
+- Optional local bridge: read-only Telnet (WAP CLI), a speed test measured
+  from your PC, and phone access over the LAN.
+- PIN-verified loaders with version anti-rollback, so tampered code never runs.
+- Fully English, MIT licensed, open to contributions (see below).
 
 ## Status
 
 | Item | Value |
 | ---- | ----- |
-| Version | 2.0.0 |
+| Version | 2.0.0 (see `CHANGELOG.md`) |
 | Reference firmware | V5R019C00S105 (2018) |
 | License | MIT, see `LICENSE` |
+| Quality | 3 full audit rounds, 160+ findings fixed, runtime smoke harness |
+
+## Quickstart
+
+1. Install a userscript manager: Tampermonkey or Violentmonkey
+   (Chrome, Edge, Firefox), Greasemonkey or FireMonkey (Firefox), or
+   Userscripts (Safari).
+2. Install the console from the project site,
+   `https://rizukidesz.github.io/huawei-hg8245h5-console/`, or paste
+   `console.user.js` into a new userscript.
+3. Open the router page (for example `http://192.168.100.1`). The console loads
+   automatically.
+
+Need Telnet, the speed test, or phone access? See Bridge below.
 
 ## How it works
 
@@ -52,20 +80,9 @@ the paths differ. The UI is in English.
 
 ## Install
 
-You need a userscript manager first: Tampermonkey or Violentmonkey
-(Chrome, Edge, Firefox), Greasemonkey or FireMonkey (Firefox), or Userscripts
-(Safari). The same script works in all of them.
-
-**Standalone (easiest):**
-
-1. Install `console.user.js`. One click from the project site,
-   `https://rizukidesz.github.io/huawei-hg8245h5-console/`, or paste its
-   contents into a new userscript.
-2. Open the router page (for example `http://192.168.100.1`). The console loads
-   automatically.
-
-   The default `@match` covers `192.168.100.1` and `192.168.18.1`. If your router
-   lives at another address, add your own `@match` in the userscript manager.
+**Standalone (easiest):** follow the Quickstart. The default `@match` covers
+`192.168.100.1` and `192.168.18.1`. If your router lives at another address,
+add your own `@match` in the userscript manager.
 
 **Bridge (Telnet, speed test, phone):**
 
@@ -97,7 +114,8 @@ server reads the router host from the client and only allows private addresses.
 
 Both loaders verify the console before running it: they hash the downloaded
 `console.user.js` (SHA-256) and run it only when the hash matches the `PIN`
-stored in the loader. After every change to `console.user.js`:
+stored in the loader. A version memory also rejects downgrades to older code.
+After every change to `console.user.js`:
 
 1. Restart `server.js` (`run.cmd`) and copy the fresh `Loader PIN` value it
    prints.
@@ -135,9 +153,41 @@ you to reinstall the loader from the server URL.
   Re-check button repeats it. Those services see your public IP, but no router
   data is sent.
 
+## Roadmap
+
+Development points, with status. Items marked `help wanted` are good first
+contributions.
+
+- [x] 2.0.0: full English, renamed files, first-boot settings migration.
+- [x] PIN-verified loaders with hash check plus version anti-rollback.
+- [x] Read-back verification on every save, profile schema validation.
+- [x] Three full audit rounds (crash, logic, security, UI, runtime harness).
+- [ ] `help wanted` Device-verified fixes: DDNS protocol per provider, SNTP
+  timezone params, mixed-beacon auth indices. Blocked on real device samples;
+  see the `shortcut` comments in `console.user.js`.
+- [ ] `help wanted` Coverage notes for other firmware builds and HG8245 variants
+  (which pages differ, what comes up empty).
+- [ ] `ideas` In-console update notice when the site publishes a new version.
+- [ ] `ideas` Docs site tour with per-tab screenshots.
+- Won't do: cloud accounts, analytics, or write-capable Telnet. The bridge
+  stays read-only by design.
+
+## Contributing
+
+This is an open-source project and outside contributions are welcome, from typo
+fixes to new firmware coverage. The full guide is in `CONTRIBUTING.md`. Short
+version: fork, branch, keep strings and comments English, run `node --check` on
+every JS file, resync the loader PIN plus the docs copy after touching
+`console.user.js`, and never commit secrets, serials, or LAN captures.
+
+## Changelog
+
+All notable changes live in `CHANGELOG.md`. Latest release: 2.0.0 (breaking,
+reinstall once).
+
 ## Migrating from v1
 
-> Version 2.0 renames files and stored settings (full list in Version history),
+> Version 2.0 renames files and stored settings (full list in `CHANGELOG.md`),
 > so update once: remove the previous userscript and loaders from your manager,
 > install the v2 console or loaders, and start the server with `run.cmd`.
 > Labels, theme, and history move over on the first run. The previous server
@@ -150,7 +200,8 @@ you to reinstall the loader from the server URL.
 - `loader.user.js`, `loader-lan.user.js`: PIN-checked loaders for PC and phone.
 - `server.js`: local bridge (Telnet, speed test, file server).
 - `run.cmd`: starts `server.js` on Windows.
-- `README.md`, `LICENSE`, `preview.png`: docs and screenshot.
+- `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, `preview.png`:
+  docs and screenshot.
 - `docs/`: project site (`index.html`, `preview.png`), the deploy copy
   (`console.user.js`), and a small stub under the previous file name that shows
   remaining v1 installs a reinstall card.
@@ -182,18 +233,3 @@ console (Help > Attribution).
 used by the project website
 (`https://rizukidesz.github.io/huawei-hg8245h5-console/`). Copy it again on
 every release and verify with `cmp`.
-
-## Version history
-
-- 2.0.0: breaking, reinstall once. Full English rename: `konsol.user.js` to
-  `console.user.js`, `jalan.cmd` to `run.cmd`, `hgkonsol-*` storage keys to
-  `hgconsole-*`, tab keys translated (`ringkasan` to `overview`, `diagnosis`
-  to `diagnostics`, `lanjut` to `advanced`, `jaringan` to `network`, `sistem`
-  to `system`, `bantuan` to `help`; sub keys `koneksi`, `sewa`, `waktu`,
-  `akun`, `ahli`, `tentang`, and `sinyal` translated too). Stored settings
-  migrate on the first boot. The server keeps the previous console path as a
-  deprecated alias, and a stub under the previous name shows remaining v1
-  installs a reinstall card.
-- 1.28.0: PIN-verified loaders, read-back verification on every save, profile
-  schema validation, fetch timeouts, full English UI.
-- 1.26.1: previous public release.

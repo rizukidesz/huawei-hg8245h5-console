@@ -17,3 +17,5 @@ debuglog*.txt
 staevent*.log
 *-snapshot.json
 MEMORI-SESI.md
+# omp agent dir (local only, never commit)
+.omp/
