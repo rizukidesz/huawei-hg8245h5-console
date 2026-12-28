@@ -3996,7 +3996,7 @@ function logAnalyzeHtml(text) {
     ['Error lines', errs.length + 'x']
   ]) +
   (downs.length > 3 ? '<div class="warnbox">ETH port flapping ' + downs.length + 'x. Check the cable/NIC if it is a problem.</div>' : '') +
-  (errs.length ? '<p class="dim" style="font-size:13px">Contoh error: <span class="mono">' + esc(errs[errs.length - 1].slice(0, 140)) + '</span></p>' : '') + '</div>' + (function () {
+  (errs.length ? '<p class="dim" style="font-size:13px">Example error: <span class="mono">' + esc(errs[errs.length - 1].slice(0, 140)) + '</span></p>' : '') + '</div>' + (function () {
     var tl = logTimeline(text);
     if (!tl.length) return '';
     return '<div class="panel" style="margin-top:14px"><h3 style="margin:0 0 8px;font-size:16px">Timeline event (' + tl.length + ')</h3>' +
