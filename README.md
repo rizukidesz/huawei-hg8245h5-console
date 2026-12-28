@@ -38,6 +38,8 @@ the paths differ. The UI is in English.
 
 ## Tab tour
 
+(highlights)
+
 - Overview: devices online, WAN status, optics, and availability history.
 - WiFi: settings per radio, connected clients, nearby access points, QR code.
 - Diagnostics: connection checks, device self-test, speed test, debug log.
@@ -62,9 +64,12 @@ You need a userscript manager first: Tampermonkey or Violentmonkey
 2. Open the router page (for example `http://192.168.100.1`). The console loads
    automatically.
 
+   The default `@match` covers `192.168.100.1` and `192.168.18.1`. If your router
+   lives at another address, add your own `@match` in the userscript manager.
+
 **Bridge (Telnet, speed test, phone):**
 
-1. Double-click `run.cmd` (Node required, once per boot). Keep its window open
+1. Double-click `run.cmd` (Node 18+ required, once per boot). Keep its window open
    while you use the console.
 2. Install the loader from the running server instead of the console directly:
    - This PC: open `http://127.0.0.1:18745/loader.user.js` in the browser and
@@ -106,7 +111,7 @@ you to reinstall the loader from the server URL.
 
 - The loaders run the console only when its SHA-256 matches the PIN. A mismatch
   shows a card instead of running the code.
-- The Telnet bridge accepts `display` commands only, from a strict allowlist,
+- The Telnet bridge accepts `display` commands only, a strict pattern (display + 1-60 safe chars),
   and one call at a time. It cannot change router settings.
 - The server only talks to private router addresses. A public host in a request
   falls back to the default router address.
@@ -125,7 +130,7 @@ you to reinstall the loader from the server URL.
   used) the local server on your own PC.
 - Two features reach the internet. The speed test measures against Cloudflare
   (`speed.cloudflare.com`, with jsDelivr as a fallback), and only when you
-  start it. On every boot and overview load the console looks up the public IP
+  start it. On boot (and whenever the overview needs it) the console looks up the public IP
   via `ipapi.co` (fallback `api.ipify.org`) to show it next to the WAN IP; the
   Re-check button repeats it. Those services see your public IP, but no router
   data is sent.
@@ -136,7 +141,7 @@ you to reinstall the loader from the server URL.
 > so update once: remove the previous userscript and loaders from your manager,
 > install the v2 console or loaders, and start the server with `run.cmd`.
 > Labels, theme, and history move over on the first run. The previous server
-> path keeps working for one cycle and logs a deprecation note, and an old
+> path keeps working until v3 and logs a deprecation note, and an old
 > installed copy shows a card that points to the reinstall page.
 
 ## File map
@@ -160,7 +165,7 @@ you to reinstall the loader from the server URL.
 | GET | `/console.user.js` | The console (hashed by the loaders) |
 | GET | `/loader.user.js`, `/loader-lan.user.js` | Loaders for install |
 | GET | `/README.md`, `/preview.png` | Docs and screenshot |
-| POST | `/telnet` | Read-only Telnet bridge (`display …` commands only) |
+| POST | `/telnet` | Read-only Telnet bridge (`display …` commands only; settles 4 s, output cut at 64 KB) |
 | POST | `/speed` | Speed test (`probe`, `down`, `up`) measured from the PC |
 
 Any other path returns 404. Only one Telnet and one speed test run at a time

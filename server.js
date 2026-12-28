@@ -8,7 +8,17 @@ const path = require('path');
 const ROOT = __dirname;
 const PORT = 18745;
 const ROUTER = process.env.ROUTER || '192.168.100.1';
-function isPrivateHost(h){ return /^(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|127\.0\.0\.1|localhost)$/.test(h); }
+function isPrivateHost(h){
+  h = String(h || '').toLowerCase();
+  if (h === 'localhost' || h === '::1' || h === '[::1]') return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (!m) return false;
+  const o = m.slice(1).map(Number);
+  if (o.some((x) => x > 255)) return false;
+  return (o[0] === 192 && o[1] === 168) || o[0] === 10 ||
+    (o[0] === 172 && o[1] >= 16 && o[1] <= 31) ||
+    (o[0] === 127 && o[1] === 0 && o[2] === 0 && o[3] === 1);
+}
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.md': 'text/markdown', '.png': 'image/png', '.webp': 'image/webp' };
 
 function telClean(s) {
@@ -24,6 +34,7 @@ function telnetRun(cmd, password, host) {
   return new Promise((resolve) => {
     let done = false, stage = 0, acc = '';
     const sock = net.connect({ host: (host && isPrivateHost(host)) ? host : ROUTER, port: 23, timeout: 8000 });
+    sock.on('connect', () => sock.setTimeout(0));
     const timer = setTimeout(() => finish({ ok: false, error: 'bridge timeout (45 s)' }), 45000);
     function finish(r) {
       if (done) return;
@@ -74,7 +85,7 @@ function telnetRun(cmd, password, host) {
 
 const CF_DOWN = 'https://speed.cloudflare.com/__down?bytes=';
 const CF_UP = 'https://speed.cloudflare.com/__up';
-let telnetBusy = false, speedBusy = false;
+let telnetBusy = false, speedBusy = false, authFails = 0;
 async function speedCheck(url, init, ms) {
   try {
     const r = await fetch(url, { ...init, signal: AbortSignal.timeout(ms || 8000) });
@@ -114,7 +125,7 @@ async function speedUp(secs) {
   let bytes = 0;
   const chunk = Buffer.alloc(256 * 1024);
   while (Date.now() < end && bytes < 40e6) {
-    const r = await fetch(CF_UP, { method: 'POST', body: chunk, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(CF_UP, { method: 'POST', body: chunk, signal: AbortSignal.timeout(Math.max(1000, end - Date.now())) });
     if (!r.ok) throw new Error('http');
     try { await r.body.cancel(); } catch (e) {}
     bytes += chunk.length;
@@ -155,7 +166,7 @@ function handleSpeed(req, res, headers) {
 function originOk(req) {
   const o = req.headers.origin;
   if (!o) return true;
-  const m = /^https?:\/\/([^/:]+)(?::\d+)?$/.exec(o);
+  const m = /^https?:\/\/(\[[^\]]+\]|[^/:]+)(?::\d+)?$/.exec(o);
   return !!m && isPrivateHost(m[1]);
 }
 const STATIC_OK = { '/console.user.js': 1, '/loader.user.js': 1, '/loader-lan.user.js': 1, '/README.md': 1, '/preview.png': 1 };
@@ -179,6 +190,10 @@ const server = http.createServer((req, res) => {
   if (req.method === 'POST' && (p === '/telnet' || p === '/speed') && !originOk(req)) {
     res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'origin rejected' })); return;
   }
+  if (req.method === 'POST' && (p === '/telnet' || p === '/speed')) {
+    const ct = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (ct !== 'application/json') { res.writeHead(403, headers); res.end(JSON.stringify({ ok: false, error: 'content-type rejected' })); return; }
+  }
   if (req.method === 'POST' && p === '/telnet') {
     if (telnetBusy) { res.writeHead(429, headers); res.end(JSON.stringify({ ok: false, error: 'bridge busy, retry shortly' })); return; }
     telnetBusy = true;
@@ -199,9 +214,15 @@ const server = http.createServer((req, res) => {
       const bad = (code, msg) => { telnetBusy = false; res.writeHead(code, headers); res.end(JSON.stringify({ ok: false, error: msg })); };
       if (!telValid(cmd)) return bad(400, 'command rejected (display only …)');
       if (!pw || pw.length > 64 || /[\r\n]/.test(pw)) return bad(400, 'password empty or invalid');
-      console.log('telnet: ' + cmd);
+      const effHost = (j && typeof j.host === 'string' && isPrivateHost(j.host)) ? j.host : ROUTER;
+      console.log('telnet: ' + cmd + ' @ ' + effHost);
       try {
-        const r = await telnetRun(cmd, pw, j && typeof j.host === 'string' ? j.host : '');
+        const r = await telnetRun(cmd, pw, effHost);
+        if (!r.ok && r.error === 'wrong root password') {
+          authFails++;
+          console.log('telnet auth failed x' + authFails);
+          await new Promise((rd) => setTimeout(rd, 2000));
+        }
         res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, headers));
         res.end(JSON.stringify(r));
       } catch (e) {
@@ -212,6 +233,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'POST' && p === '/speed') { handleSpeed(req, res, headers); return; }
+  if (req.method !== 'GET') { res.writeHead(404, headers); res.end('nf'); return; }
   let rel = p === '/' ? '/README.md' : p;
   if (rel === '/konsol.user.js') { console.log('deprecated: reinstall loader'); rel = '/console.user.js'; }
   if (!STATIC_OK[rel]) { res.writeHead(404, headers); res.end('nf'); return; }
